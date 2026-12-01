@@ -11,7 +11,7 @@
       "devDependencies": {
         "@astrojs/check": "^0.9.10",
         "@types/bun": "^1.4.4",
-        "lint-config": "github:ertembiyik/lint-config#v0.1.1",
+        "lint-config": "github:ertembiyik/lint-config#v0.1.2",
         "oxlint": "^1.95.0",
         "oxlint-tsgolint": "^7.0.2008",
         "sharp": "0.35.5",
@@ -583,7 +583,7 @@
 
     "lightningcss-win32-x64-msvc": ["lightningcss-win32-x64-msvc@1.33.0", "", { "os": "win32", "cpu": "x64" }, "sha512-OlEICDx/Xl0FqSp4bry8zFnCvGpig3Gl4gCquvYwHuqJKEC1+n9NgDniFvqHGmMv1ZkqDJrDqKKSykTDX+ehuA=="],
 
-    "lint-config": ["lint-config@github:ertembiyik/lint-config#99dae8b", { "peerDependencies": { "oxlint": "^1.95.0", "oxlint-tsgolint": "^7.0.2008" }, "optionalPeers": ["oxlint", "oxlint-tsgolint"] }, "ertembiyik-lint-config-99dae8b", "sha512-XEU23lLgXP6YcUIW8v34d5WPRensu9+5alZ9RGAZg2R8JKDInf1QnnWQg23y4JzCFopjZbr6z5q+VycaL5VIGg=="],
+    "lint-config": ["lint-config@github:ertembiyik/lint-config#42682b4", { "peerDependencies": { "oxlint": "^1.95.0", "oxlint-tsgolint": "^7.0.2008" }, "optionalPeers": ["oxlint", "oxlint-tsgolint"] }, "ertembiyik-lint-config-42682b4", "sha512-f2Kvj+YXicRO4Wr8HaTLnI4J6e0KWKznK9EGmffkCbO6Cfikyv5goXP3uX08KqGUTw7rRjdmKcBNNS7u1CmTxw=="],
 
     "lru-cache": ["lru-cache@11.5.3", "", {}, "sha512-U4N8FgzmWxc8k1VH8Kr6lQg18U7Fjvby6wXHVRX/ZZ7IwWbRMgrRbP0Wrb5q5NVinryp4SQampHKdvtecItxUg=="],
 

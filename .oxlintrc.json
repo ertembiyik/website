@@ -9,10 +9,6 @@
     "es2024": true,
     "node": true
   },
-  "rules": {
-    // One-line guards (`if (!x) return;`) are the house style; braces still required once a body spans lines.
-    "curly": ["error", "multi-line"]
-  },
   "overrides": [
     {
       // Astro injects the `Astro` global into component frontmatter.

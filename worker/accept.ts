@@ -14,8 +14,8 @@ interface Range {
   quality: number;
 }
 
-function parse(accept: string): Range[] {
-  const ranges: Range[] = [];
+function parse(accept: string): Array<Range> {
+  const ranges: Array<Range> = [];
   for (const member of accept.split(",")) {
     const [rawType = "", ...parameters] = member.split(";");
     const type = rawType.trim().toLowerCase();
@@ -36,7 +36,7 @@ function parse(accept: string): Range[] {
 }
 
 /** The weight of the most specific range covering `type`: exact, then `text/*`, then `*\/*`. */
-function qualityOf(ranges: readonly Range[], type: string): number {
+function qualityOf(ranges: ReadonlyArray<Range>, type: string): number {
   const family = `${type.slice(0, type.indexOf("/"))}/*`;
   for (const candidate of [type, family, "*/*"]) {
     const range = ranges.find((entry) => entry.type === candidate);

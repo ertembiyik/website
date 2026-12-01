@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { negotiate, type Assets } from "./negotiate";
+import { negotiate } from "./negotiate";
+import type { Assets } from "./negotiate";
 
 const ETAG = '"twin-v1"';
 
@@ -41,7 +42,7 @@ describe("worker", () => {
   });
 
   test("serves a twin requested directly in one asset fetch", async () => {
-    const fetched: string[] = [];
+    const fetched: Array<string> = [];
     const counting: Assets = {
       fetch: (request) => {
         fetched.push(new URL(request.url).pathname);

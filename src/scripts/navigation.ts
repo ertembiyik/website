@@ -79,7 +79,8 @@ document.addEventListener(
   (event) => {
     const back = event.target instanceof Element ? event.target.closest("a[data-back]") : null;
     if (!back || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const index: unknown = history.state?.index;
+    const state: unknown = history.state;
+    const index = typeof state === "object" && state !== null && "index" in state ? state.index : undefined;
     if (typeof index !== "number" || index === 0) return;
     event.preventDefault();
     history.back();
@@ -111,11 +112,11 @@ function composite(transition: ViewTransition) {
         animation.cancel();
 
         const to = getComputedStyle(root, pseudoElement);
-        const fromWidth = parseFloat(from.width);
-        const toWidth = parseFloat(to.width);
+        const fromWidth = Number.parseFloat(from.width);
+        const toWidth = Number.parseFloat(to.width);
         if (!toWidth) continue;
-        const start = fromTopLeft(fromTransform, fromWidth, parseFloat(from.height)).scale(fromWidth / toWidth);
-        const end = fromTopLeft(to.transform, toWidth, parseFloat(to.height));
+        const start = fromTopLeft(fromTransform, fromWidth, Number.parseFloat(from.height)).scale(fromWidth / toWidth);
+        const end = fromTopLeft(to.transform, toWidth, Number.parseFloat(to.height));
         if (start.toString() === end.toString()) continue;
         const scale = root.animate(
           [
@@ -125,7 +126,7 @@ function composite(transition: ViewTransition) {
           { pseudoElement, duration, delay, easing: from.easing, fill: "both" },
         );
         // A filling animation outlives its transition and would land on the next group of this name.
-        transition.finished.finally(() => scale.cancel());
+        void transition.finished.finally(() => scale.cancel());
       }
     },
     () => {},

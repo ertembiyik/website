@@ -1,4 +1,5 @@
-import { getCollection, getEntry, type CollectionEntry, type CollectionKey } from "astro:content";
+import { getCollection, getEntry } from "astro:content";
+import type { CollectionEntry, CollectionKey } from "astro:content";
 import { intro } from "./site";
 
 export type Entry = CollectionEntry<CollectionKey>;

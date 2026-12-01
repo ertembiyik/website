@@ -1,4 +1,5 @@
-import { type Entries, type Entry, entryUrl, metaLine, when } from "./entries";
+import { entryUrl, metaLine, when } from "./entries";
+import type { Entries, Entry } from "./entries";
 import { connect, profile, writing } from "./site";
 
 /** Markdown twins of the HTML pages, for agents: /llms.txt, /index.md, and /<category>/<slug>/index.md. */
@@ -11,7 +12,7 @@ const entryLine = (entry: Entry) =>
   `- [${heading(entry)}](${absolute(`${entryUrl(entry)}index.md`)}): ${entry.data.summary} (${when(entry)})`;
 
 /** The intro with its work entries resolved, as from `introParagraphs()`. */
-export type Intro = readonly (readonly (string | Entry)[])[];
+export type Intro = ReadonlyArray<ReadonlyArray<string | Entry>>;
 
 const introMarkdown = (intro: Intro) =>
   intro
@@ -23,7 +24,7 @@ const introMarkdown = (intro: Intro) =>
     .join("\n\n");
 
 /** A Markdown document: blocks separated by a blank line, empty ones dropped, one final newline. */
-const markdownDocument = (blocks: readonly string[]) => `${blocks.filter((block) => block !== "").join("\n\n")}\n`;
+const markdownDocument = (blocks: ReadonlyArray<string>) => `${blocks.filter((block) => block !== "").join("\n\n")}\n`;
 
 const sections = ({ work, projects, speaking }: Entries) =>
   [

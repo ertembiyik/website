@@ -1,0 +1,32 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "extends": ["./node_modules/lint-config/oxlint/base.json"],
+  "ignorePatterns": ["dist/**", ".astro/**", ".wrangler/**", "worker/worker-configuration.d.ts"],
+  // oxlint does not carry `env` through `extends`, so the base's environments are repeated here.
+  "env": {
+    "browser": true,
+    "builtin": true,
+    "es2024": true,
+    "node": true
+  },
+  "rules": {
+    // One-line guards (`if (!x) return;`) are the house style; braces still required once a body spans lines.
+    "curly": ["error", "multi-line"]
+  },
+  "overrides": [
+    {
+      // Astro injects the `Astro` global into component frontmatter.
+      "files": ["**/*.astro"],
+      "globals": {
+        "Astro": "readonly"
+      }
+    },
+    {
+      // The garland indexes fixed-size typed arrays in its physics loop under noUncheckedIndexedAccess; `!` marks in-bounds reads.
+      "files": ["src/components/AsciiGarland.astro"],
+      "rules": {
+        "typescript/no-non-null-assertion": "off"
+      }
+    }
+  ]
+}

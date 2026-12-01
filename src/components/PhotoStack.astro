@@ -65,7 +65,7 @@ const { width, height } = Astro.props;
 <script>
   type Pose = { x: number; y: number; z: number; rx: number; ry: number; rz: number; s: number; shade: number };
 
-  const poseKeys = ["x", "y", "z", "rx", "ry", "rz", "s", "shade"] as const satisfies readonly (keyof Pose)[];
+  const poseKeys = ["x", "y", "z", "rx", "ry", "rz", "s", "shade"] as const satisfies ReadonlyArray<keyof Pose>;
 
   interface Card {
     el: HTMLElement;
@@ -136,6 +136,18 @@ const { width, height } = Astro.props;
 
   const zeroPose = (): Pose => ({ x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, s: 0, shade: 0 });
   const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+  const restOf = (el: HTMLElement) => Number.parseFloat(getComputedStyle(el).getPropertyValue("--r")) || 0;
+  const reach = (radius: number) => ({ x: radius + 72, y: radius * 0.45 + 80 });
+  const pilePose = (slot: number, rest: number): Pose => ({
+    x: slot * 3,
+    y: slot * -3,
+    z: -slot,
+    rx: 0,
+    ry: 0,
+    rz: rest,
+    s: 1,
+    shade: 0,
+  });
 
   function bindPile(signal: AbortSignal) {
     const pile = document.querySelector<HTMLElement>("[data-pile]");
@@ -158,19 +170,7 @@ const { width, height } = Astro.props;
     };
 
     const slotOf = (card: Card) => Number(card.el.dataset.i);
-    const restOf = (el: HTMLElement) => parseFloat(getComputedStyle(el).getPropertyValue("--r")) || 0;
-    const pilePose = (slot: number, rest: number): Pose => ({
-      x: slot * 3,
-      y: slot * -3,
-      z: -slot,
-      rx: 0,
-      ry: 0,
-      rz: rest,
-      s: 1,
-      shade: 0,
-    });
-
-    const cards: Card[] = elements.flatMap((el, index) => {
+    const cards: Array<Card> = elements.flatMap((el, index) => {
       const shade = el.querySelector<HTMLElement>(".pile-shade");
       if (!shade) return [];
       const rest = restOf(el);
@@ -207,7 +207,6 @@ const { width, height } = Astro.props;
       const ring = cards.filter((card) => slotOf(card) !== 0).sort((a, b) => a.angle - b.angle);
       ringAngle = new Map(ring.map((card, i) => [card, (2 * Math.PI * (i + 0.5)) / ring.length]));
     };
-    const reach = (radius: number) => ({ x: radius + 72, y: radius * 0.45 + 80 });
 
     // The card under a finger shrinks a touch the moment it's pressed, before the finger lifts.
     const pressed = () => (gesture.kind !== "press" ? undefined : orb.open ? gesture.target : topCard());

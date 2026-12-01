@@ -107,7 +107,7 @@ const cells = Array.from({ length: rows }, (_, row) => Array.from({ length: cols
 // A deterministic k-means palette over every drawn cell, in OKLab so steps are even to the eye.
 const drawn = cells.flat().flatMap((cell) => (cell ? [cell.colour] : []));
 const distance = (a: Vec3, b: Vec3) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
-let palette: Vec3[] = Array.from({ length: tones }, (_, i) => drawn[Math.floor((i / tones) * drawn.length)] ?? [0, 0, 0]);
+let palette: Array<Vec3> = Array.from({ length: tones }, (_, i) => drawn[Math.floor((i / tones) * drawn.length)] ?? [0, 0, 0]);
 const nearest = (colour: Vec3) => {
   let best = 0;
   palette.forEach((tone, i) => {
@@ -176,7 +176,7 @@ const art = cells
    * sideways (columns a second). */
   type Hand = Spot & { x: number; speed: number };
   type Plant = {
-    cells: Cell[];
+    cells: Array<Cell>;
     /** Top row of the plant, and the lowest row of its flower head. */
     crown: number;
     head: number;
@@ -208,7 +208,7 @@ const art = cells
   };
   /** A bee flies across the whole width, not in the painting, so each is its own: `target` is a plant and `shift` the
    * repeat of the painting it stands in. */
-  type Bee = { col: number; row: number; vc: number; vr: number; target: number; shift: number; until: number; phase: number; trail: Spot[]; dropped: number };
+  type Bee = { col: number; row: number; vc: number; vr: number; target: number; shift: number; until: number; phase: number; trail: Array<Spot>; dropped: number };
   /** A butterfly drifts between flowers on bobbing wingbeats, lands on a head and rests there opening and closing its
    * wings; `flap` is its wingbeat phase and `wing` its colour. Like a bee it flies across the whole width. */
   type Butterfly = {
@@ -363,15 +363,17 @@ const art = cells
       colour = vec4(v_color * coverage * strength, coverage * strength) * fade;
     }`;
 
+  const area = ([r0 = 0, c0 = 0, r1 = 0, c1 = 0]: Array<number>) => Math.max(0, r1 - r0 + 1) * Math.max(0, c1 - c0 + 1);
+
   async function bindGarland(isCurrent: () => boolean) {
     const host = document.body.querySelector<HTMLElement>("[data-garland]");
     const box = host?.querySelector<HTMLElement>(".garland-art");
     const pre = box?.querySelector("pre");
     if (!host || !box || !pre || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const tones: Tone[] = JSON.parse(host.dataset.tones ?? "[]");
+    const tones: Array<Tone> = JSON.parse(host.dataset.tones ?? "[]");
 
     // Read the glyphs back out of the static art.
-    const read: Cell[] = [];
+    const read: Array<Cell> = [];
     let row = 0;
     let col = 0;
     let cols = 0;
@@ -411,8 +413,8 @@ const art = cells
     const grid = new Map<number, number>();
     for (const cell of read) if (!green[cell.tone]) grid.set(cell.row * cols + cell.col, cell.tone);
     const patchOf = new Map<number, number>();
-    const sizes: number[] = [];
-    const bounds: number[][] = [];
+    const sizes: Array<number> = [];
+    const bounds: Array<Array<number>> = [];
     for (const [start, tone] of grid) {
       if (patchOf.has(start)) continue;
       const id = sizes.length;
@@ -442,7 +444,6 @@ const art = cells
       sizes.push(size);
       bounds.push(extent);
     }
-    const area = ([r0 = 0, c0 = 0, r1 = 0, c1 = 0]: number[]) => Math.max(0, r1 - r0 + 1) * Math.max(0, c1 - c0 + 1);
     const parent = sizes.map((_, id) => id);
     const rootOf = (id: number): number => (parent[id] === id ? id : (parent[id] = rootOf(parent[id]!)));
     sizes.forEach((size, id) => {
@@ -495,9 +496,9 @@ const art = cells
       cell.tone = left.tone;
     });
     const foliage = read.filter((_, i) => owners[i] === -1);
-    const plantCells: Cell[][] = Array.from({ length: indexOf.size }, () => []);
+    const plantCells: Array<Array<Cell>> = Array.from({ length: indexOf.size }, () => []);
     read.forEach((cell, i) => plantCells[owners[i]!]?.push(cell));
-    const plants: Plant[] = plantCells.map((cells) => {
+    const plants: Array<Plant> = plantCells.map((cells) => {
       const petals = cells.filter((cell) => flowerAt(cell.row * cols + cell.col) >= 0);
       const crown = Math.min(...cells.map((cell) => cell.row));
       const head = petals.length ? Math.max(...petals.map((cell) => cell.row)) : crown;
@@ -580,7 +581,9 @@ const art = cells
 
     // Reading the art is one task and the drawing setup another, so neither holds up a tap for long. The canvas goes
     // in and draws its first frame in the same task, so the static art never gives way to an empty one.
-    await new Promise((resolve) => setTimeout(resolve));
+    await new Promise((resolve) => {
+      setTimeout(resolve);
+    });
     if (!isCurrent()) return;
     const canvas = document.createElement("canvas");
     const gl = canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: false });
@@ -607,6 +610,7 @@ const art = cells
       const shader = gl.createShader(type)!;
       gl.shaderSource(shader, source);
       gl.compileShader(shader);
+      // oxlint-disable-next-line no-console -- surfaces a shader compile error that would otherwise fail silently
       if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(shader));
       return shader;
     };
@@ -614,7 +618,7 @@ const art = cells
       const vao = gl.createVertexArray()!;
       gl.bindVertexArray(vao);
       gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-      const layout: [number, number, number][] = [[0, 2, 0], [1, 1, 2], [2, 3, 3], [3, 1, 6], [4, 1, 7], [5, 1, 8], [6, 1, 9]];
+      const layout: Array<[number, number, number]> = [[0, 2, 0], [1, 1, 2], [2, 3, 3], [3, 1, 6], [4, 1, 7], [5, 1, 8], [6, 1, 9]];
       for (const [location, size, offset] of layout) {
         gl.enableVertexAttribArray(location);
         gl.vertexAttribPointer(location, size, gl.FLOAT, false, stride * 4, offset * 4);
@@ -639,6 +643,7 @@ const art = cells
       gl.attachShader(program, compile(gl.FRAGMENT_SHADER, fragmentSource));
       gl.linkProgram(program);
       if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+        // oxlint-disable-next-line no-console -- surfaces a shader link error that would otherwise fail silently
         console.error(gl.getProgramInfoLog(program));
         return;
       }
@@ -704,7 +709,7 @@ const art = cells
 
     const measure = () => {
       const style = getComputedStyle(pre);
-      const size = parseFloat(style.fontSize);
+      const size = Number.parseFloat(style.fontSize);
       const ratio = devicePixelRatio || 1;
       if (size !== metrics.size || ratio !== metrics.ratio) rasterise(size, ratio, style.fontFamily);
       const width = host.clientWidth;
@@ -756,8 +761,8 @@ const art = cells
         }
         return spots;
       });
-    const bees: Bee[] = [];
-    const butterflies: Butterfly[] = [];
+    const bees: Array<Bee> = [];
+    const butterflies: Array<Butterfly> = [];
     // A flower in view that nothing else is visiting, at random; with `away`, preferably one at least that many
     // columns from where the flier is, so it crosses the meadow, and with `tall`, only flowers whose heads top the
     // meadow, so a butterfly rests where it shows.
@@ -985,7 +990,7 @@ const art = cells
 
       // The art repeats across the canvas: one instanced draw per copy in view, then the same again
       // with the blurred atlas, added on top for the glow.
-      const copies: number[] = [];
+      const copies: Array<number> = [];
       for (let k = Math.floor(view.first / cols); k <= Math.floor(view.last / cols); k++) copies.push(k * cols);
       for (const [texture, strength] of [[atlas, 0], [glow, glowStrength]] as const) {
         gl.activeTexture(gl.TEXTURE0);
@@ -1154,13 +1159,15 @@ const art = cells
       for (let s = 0; s < substeps; s++) step(t, dt / substeps);
       draw(t);
       if (resting && still()) return;
-      if (hand) frame = requestAnimationFrame(tick);
-      else
+      if (hand) {
+        frame = requestAnimationFrame(tick);
+      } else {
         // Aim a little early: the frame waits for the next display refresh after the timer fires.
         timer = window.setTimeout(() => {
           timer = 0;
           frame = requestAnimationFrame(tick);
         }, Math.max(0, now + 1000 / idleFps - performance.now() - 8));
+      }
     };
     // Bring the next frame forward. Waiting on the idle timer, the clock keeps running from the last frame so no
     // time is lost; only a stopped loop restarts it.

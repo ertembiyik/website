@@ -9,7 +9,7 @@ links:
     url: https://medium.com/@ertembiyik/i-built-a-tool-that-lets-you-point-at-ios-views-and-tell-ai-what-to-change-ebfea007fa37
   - label: X
     url: https://x.com/ertembiyik/status/2019811409048244312
-icon: ../../assets/icons/agentation-pointer.png
+icon: ../../assets/icons/agentation.svg
 order: 5
 ---
 

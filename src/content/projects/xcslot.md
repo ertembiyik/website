@@ -5,7 +5,7 @@ summary: Warm Xcode build slots for parallel coding agents
 links:
   - label: GitHub
     url: https://github.com/ertembiyik/xcslot
-icon: ../../assets/icons/xcslot.png
+icon: ../../assets/icons/xcslot.svg
 order: 1
 ---
 

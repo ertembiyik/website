@@ -267,7 +267,7 @@ h3 {
   background: var(--surface);
   box-shadow:
     0 0 0 var(--hairline) rgb(255 255 255 / 0.14),
-    0 12px 32px rgb(0 0 0 / 0.55);
+    0 12px 32px rgb(0 0 0 / calc(0.55 * var(--shadow, 1)));
   transform: translate(calc(var(--i) * 3px), calc(var(--i) * -3px)) rotate(var(--r));
   transform-origin: 50% 80%;
   z-index: calc(var(--n) - var(--i));

@@ -83,6 +83,8 @@ const { width, height } = Astro.props;
     held: boolean;
     /** Opening the orb, the front photo stays above the card until it is clear of it or has come to rest. */
     emerging: boolean;
+    /** How strong the card's shadow is, from 0 to 1. */
+    shadow: number;
     /** A one-off spring for the move under way (snapping home after a pull, the deck stepping up after a throw),
      * used until the card settles. */
     spring: Spring | undefined;
@@ -132,6 +134,10 @@ const { width, height } = Astro.props;
   const bounceSpring = spring(0.28, 0.1);
   const liftDuration = 200;
   const perspective = 640;
+  // How far a card's shadow falls (its blur in globals.css): a card that close still shades the one under it.
+  const shadowReach = 32;
+  const shadowFadeOut = 0.1;
+  const shadowFadeIn = 0.2;
   const spinSpeed = (2 * Math.PI) / 48;
   // UIScrollView's normal deceleration: a release at v px/ms comes to rest v·d/(1−d) px further on.
   const decelerationRate = 0.998;
@@ -192,6 +198,7 @@ const { width, height } = Astro.props;
         liftX: 0,
         held: false,
         emerging: false,
+        shadow: 1,
         spring: undefined,
         pose: pilePose(Number(el.dataset.i), rest),
         velocity: zeroPose(),
@@ -273,15 +280,16 @@ const { width, height } = Astro.props;
         return [point.x / point.w, point.y / point.w] as const;
       });
     };
-    // Separating axis test: two convex outlines are apart when some edge of either has both on opposite sides.
-    const overlaps = (a: Pose, b: Pose) => {
+    // Separating axis test: two convex outlines are `gap` apart when some edge of either has them that far apart.
+    const within = (a: Pose, b: Pose, gap: number) => {
       const [p, q] = [outline(a), outline(b)];
       return ![p, q].some((shape) =>
         shape.some(([x1, y1], i) => {
           const [x2, y2] = shape[(i + 1) % shape.length];
-          const along = ([x, y]: readonly [number, number]) => (x - x1) * (y2 - y1) - (y - y1) * (x2 - x1);
+          const length = Math.hypot(x2 - x1, y2 - y1);
+          const along = ([x, y]: readonly [number, number]) => ((x - x1) * (y2 - y1) - (y - y1) * (x2 - x1)) / length;
           const [ps, qs] = [p.map(along), q.map(along)];
-          return Math.max(...ps) <= Math.min(...qs) || Math.max(...qs) <= Math.min(...ps);
+          return Math.max(...ps) + gap <= Math.min(...qs) || Math.max(...qs) + gap <= Math.min(...ps);
         }),
       );
     };
@@ -293,6 +301,8 @@ const { width, height } = Astro.props;
       el.style.transform = transformOf(pose);
       el.style.zIndex = String(200 + Math.round(layer));
       shade.style.opacity = String(pose.shade);
+      const shadow = String(card.shadow);
+      if (el.style.getPropertyValue("--shadow") !== shadow) el.style.setProperty("--shadow", shadow);
     };
 
     const step = (card: Card, goal: Pose, dt: number, { stiffness, damping }: Spring) => {
@@ -345,11 +355,32 @@ const { width, height } = Astro.props;
         return goal;
       });
       let lift = 0;
-      for (const [i, card] of cards.entries()) {
-        if (!card.emerging || !front) continue;
-        const left = Math.hypot(goals[i].x - card.pose.x, goals[i].y - card.pose.y);
-        if (left < 1 || !overlaps(card.pose, front.pose)) card.emerging = false;
-        else lift = Math.max(lift, card.pose.z + 1);
+      const fading = new Set<Card>();
+      if (front && orb.open) {
+        const held = cards.filter((card) => card.emerging);
+        // Only cards headed in front of the front photo ever switch layers with it.
+        const frontGoal = goals[cards.indexOf(front)];
+        const nearer = held.filter((card) => goals[cards.indexOf(card)].z > frontGoal.z);
+        const clear = nearer.every((card) => {
+          const goal = goals[cards.indexOf(card)];
+          return Math.hypot(goal.x - card.pose.x, goal.y - card.pose.y) < 1 || !within(card.pose, front.pose, 0);
+        });
+        // The front photo drops below every nearer card at once; any that rest in its shadow switch while both
+        // shadows are faded out, so neither shadow jumps.
+        const shaded = nearer.filter((card) => within(card.pose, front.pose, shadowReach));
+        if (clear && animate && shaded.length > 0) for (const card of [front, ...shaded]) fading.add(card);
+        if (clear && [...fading].every((card) => card.shadow === 0)) {
+          for (const card of held) card.emerging = false;
+        } else {
+          for (const card of nearer) lift = Math.max(lift, card.pose.z + 1);
+        }
+      }
+      for (const card of cards) {
+        const goal = fading.has(card) ? 0 : 1;
+        if (!animate) card.shadow = goal;
+        else if (goal < card.shadow) card.shadow = Math.max(goal, card.shadow - dt / shadowFadeOut);
+        else card.shadow = Math.min(goal, card.shadow + dt / shadowFadeIn);
+        if (card.shadow !== goal) running = true;
       }
       if (orb.open && !cards.some((card) => card.emerging)) {
         orb.steerX = orb.pointerX;

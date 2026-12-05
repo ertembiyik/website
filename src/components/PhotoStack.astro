@@ -81,6 +81,8 @@ const { width, height } = Astro.props;
     liftX: number;
     /** Under a finger: the gesture writes the pose and the springs leave it alone. */
     held: boolean;
+    /** Opening the orb, the front photo stays above the card until it is clear of it or has come to rest. */
+    emerging: boolean;
     /** A one-off spring for the move under way (snapping home after a pull, the deck stepping up after a throw),
      * used until the card settles. */
     spring: Spring | undefined;
@@ -99,6 +101,9 @@ const { width, height } = Astro.props;
         centerY: number;
         pointerX: number;
         pointerY: number;
+        /** Where the ring is steered from: held at the entry point while cards emerge, so it can't turn one in front. */
+        steerX: number;
+        steerY: number;
       };
 
   type Drag = { pointerId: number; lastX: number; lastTime: number; velocity: number };
@@ -131,6 +136,8 @@ const { width, height } = Astro.props;
   // UIScrollView's normal deceleration: a release at v px/ms comes to rest v·d/(1−d) px further on.
   const decelerationRate = 0.998;
   const project = (velocity: number) => (velocity * decelerationRate) / (1 - decelerationRate);
+  const transformOf = (pose: Pose) =>
+    `translate(${pose.x}px, ${pose.y}px) perspective(800px) rotateX(${pose.rx}deg) rotateY(${pose.ry}deg) rotate(${pose.rz}deg) scale(${pose.s})`;
   const tilts = [-6, 5, -3, 7, -5, 4];
   const drifts = [-14, 10, -6, 16, -12, 8];
 
@@ -184,6 +191,7 @@ const { width, height } = Astro.props;
         liftUntil: 0,
         liftX: 0,
         held: false,
+        emerging: false,
         spring: undefined,
         pose: pilePose(Number(el.dataset.i), rest),
         velocity: zeroPose(),
@@ -223,8 +231,8 @@ const { width, height } = Astro.props;
       if (!orb.open) return pilePose(slot, card.rest);
 
       const { x: reachX, y: reachY } = reach(orb.radius);
-      const nx = clamp((orb.pointerX - orb.centerX) / reachX, -1, 1);
-      const ny = clamp((orb.pointerY - orb.centerY) / reachY, -1, 1);
+      const nx = clamp((orb.steerX - orb.centerX) / reachX, -1, 1);
+      const ny = clamp((orb.steerY - orb.centerY) / reachY, -1, 1);
       if (slot === 0) {
         return { x: orb.offsetX + nx * 6, y: ny * 6, z: 0, rx: ny * -10, ry: nx * 14, rz: 0, s: 1.08, shade: 0 };
       }
@@ -250,10 +258,39 @@ const { width, height } = Astro.props;
       };
     };
 
-    const render = ({ el, shade, pose }: Card, goal: Pose) => {
-      // Closed, the pile order applies at once, so returning cards slide under the top photo.
-      const layer = orb.open ? pose.z : goal.z;
-      el.style.transform = `translate(${pose.x}px, ${pose.y}px) perspective(800px) rotateX(${pose.rx}deg) rotateY(${pose.ry}deg) rotate(${pose.rz}deg) scale(${pose.s})`;
+    // Every card shares one box, so its drawn outline is that box's corners projected through its transform.
+    const outline = (pose: Pose) => {
+      const matrix = new DOMMatrix(transformOf(pose));
+      const { offsetWidth: w, offsetHeight: h } = elements[0];
+      const [ox, oy] = getComputedStyle(elements[0]).transformOrigin.split(" ").map(Number.parseFloat);
+      return [
+        [0, 0],
+        [w, 0],
+        [w, h],
+        [0, h],
+      ].map(([x, y]) => {
+        const point = matrix.transformPoint(new DOMPoint(x - ox, y - oy));
+        return [point.x / point.w, point.y / point.w] as const;
+      });
+    };
+    // Separating axis test: two convex outlines are apart when some edge of either has both on opposite sides.
+    const overlaps = (a: Pose, b: Pose) => {
+      const [p, q] = [outline(a), outline(b)];
+      return ![p, q].some((shape) =>
+        shape.some(([x1, y1], i) => {
+          const [x2, y2] = shape[(i + 1) % shape.length];
+          const along = ([x, y]: readonly [number, number]) => (x - x1) * (y2 - y1) - (y - y1) * (x2 - x1);
+          const [ps, qs] = [p.map(along), q.map(along)];
+          return Math.max(...ps) <= Math.min(...qs) || Math.max(...qs) <= Math.min(...ps);
+        }),
+      );
+    };
+
+    const render = (card: Card, goal: Pose, lift = 0) => {
+      const { el, shade, pose } = card;
+      // Closed, the pile order applies at once; open, cards layer by depth and the front photo by its lift.
+      const layer = !orb.open ? goal.z : slotOf(card) === 0 ? pose.z + lift : pose.z;
+      el.style.transform = transformOf(pose);
       el.style.zIndex = String(200 + Math.round(layer));
       shade.style.opacity = String(pose.shade);
     };
@@ -283,14 +320,17 @@ const { width, height } = Astro.props;
       lastTime = now;
       const animate = !reduceMotion.matches;
 
-      if (orb.open && animate && gesture.kind !== "spin") {
+      // The ring holds still while cards come out from under the front photo, so each reaches its place and lets go.
+      const emerging = cards.some((card) => card.emerging);
+      if (orb.open && animate && gesture.kind !== "spin" && !emerging) {
         spinRate += ((hovered ? 0 : spinSpeed) - spinRate) * (1 - Math.exp(-dt * 2));
         spin += spinRate * dt;
       }
 
       let running = orb.open && animate;
       spaceRing();
-      for (const card of cards) {
+      const front = topCard();
+      const goals = cards.map((card) => {
         const goal = target(card, now);
         const lifting = card.liftUntil > now;
         if (!animate && !card.held) {
@@ -302,8 +342,20 @@ const { width, height } = Astro.props;
           if (settled) card.spring = undefined;
           if (!settled || lifting) running = true;
         }
-        render(card, goal);
+        return goal;
+      });
+      let lift = 0;
+      for (const [i, card] of cards.entries()) {
+        if (!card.emerging || !front) continue;
+        const left = Math.hypot(goals[i].x - card.pose.x, goals[i].y - card.pose.y);
+        if (left < 1 || !overlaps(card.pose, front.pose)) card.emerging = false;
+        else lift = Math.max(lift, card.pose.z + 1);
       }
+      if (orb.open && !cards.some((card) => card.emerging)) {
+        orb.steerX = orb.pointerX;
+        orb.steerY = orb.pointerY;
+      }
+      for (const [i, card] of cards.entries()) render(card, goals[i], lift);
       if (running) frame = requestAnimationFrame(tick);
     };
 
@@ -345,7 +397,10 @@ const { width, height } = Astro.props;
       if (top) swapPlaces(top, picked);
       for (const card of cards) {
         const slot = slotOf(card);
-        if (card === picked) setSlot(card, 0);
+        if (card === picked) {
+          setSlot(card, 0);
+          card.emerging = false;
+        }
         else if (slot < from) setSlot(card, slot + 1);
       }
       hovered = undefined;
@@ -374,7 +429,15 @@ const { width, height } = Astro.props;
         centerY,
         pointerX: pointer?.x ?? centerX,
         pointerY: pointer?.y ?? centerY,
+        steerX: pointer?.x ?? centerX,
+        steerY: pointer?.y ?? centerY,
       };
+      spaceRing();
+      // Open with a gap facing the viewer, so the nearest cards land beside the front photo, not over it.
+      const step = (2 * Math.PI) / ringAngle.size;
+      const facing = spin + clamp((orb.steerX - centerX) / reach(radius).x, -1, 1) * 0.55;
+      spin -= facing - step * Math.round(facing / step);
+      for (const card of cards) card.emerging = slotOf(card) !== 0;
       schedule();
     };
 

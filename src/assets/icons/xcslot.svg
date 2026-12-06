@@ -1,17 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-<defs>
-<linearGradient id="xcslot-bg" x1="0" y1="0" x2="0" y2="1">
-<stop offset="0" stop-color="#64D2FF"/>
-<stop offset="1" stop-color="#0A6CFF"/>
-</linearGradient>
-</defs>
-<rect width="512" height="512" fill="url(#xcslot-bg)"/>
-<g fill="none" stroke="#FFFFFF" stroke-width="36" stroke-linecap="round" stroke-linejoin="round">
-<path d="M138 214 V170 A56 56 0 0 1 250 170 V214"/>
-<path d="M262 214 V170 A56 56 0 0 1 374 170 V214"/>
-<rect x="92" y="214" width="328" height="196" rx="64"/>
-<path d="M420 290 H452"/>
-<path d="M150 410 V438"/>
-<path d="M362 410 V438"/>
-</g>
+  <defs>
+    <linearGradient id="xcslot-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A2D35"/><stop offset="1" stop-color="#101116"/></linearGradient>
+    <linearGradient id="xcslot-bay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B0C10"/><stop offset="1" stop-color="#22252D"/></linearGradient>
+    <linearGradient id="xcslot-warm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD27A"/><stop offset="1" stop-color="#FF6A3D"/></linearGradient>
+    <filter id="xcslot-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="22"/></filter>
+  </defs>
+  <rect width="512" height="512" fill="url(#xcslot-bg)"/>
+  <rect x="96" y="116" width="84" height="280" rx="34" fill="url(#xcslot-bay)" stroke="#3A3E48" stroke-width="6"/>
+  <rect x="332" y="116" width="84" height="280" rx="34" fill="url(#xcslot-bay)" stroke="#3A3E48" stroke-width="6"/>
+  <rect x="214" y="116" width="84" height="280" rx="34" fill="#FF7A3D" filter="url(#xcslot-blur)" opacity="0.85"/>
+  <rect x="214" y="116" width="84" height="280" rx="34" fill="url(#xcslot-warm)"/>
+  <rect x="230" y="134" width="20" height="120" rx="10" fill="#FFFFFF" opacity="0.45"/>
+  <circle cx="138" cy="420" r="9" fill="#4A4F5B"/>
+  <circle cx="256" cy="420" r="9" fill="#FFB35C"/>
+  <circle cx="374" cy="420" r="9" fill="#4A4F5B"/>
 </svg>

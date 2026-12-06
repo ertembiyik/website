@@ -1,22 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
   <defs>
-    <linearGradient id="xcslot-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2C3042"/><stop offset="1" stop-color="#0F1119"/></linearGradient>
-    <linearGradient id="xcslot-bay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#090A0F"/><stop offset="1" stop-color="#1C1F2B"/></linearGradient>
-    <linearGradient id="xcslot-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4B5066"/><stop offset="1" stop-color="#262938"/></linearGradient>
-    <linearGradient id="xcslot-warm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE39A"/><stop offset="0.5" stop-color="#FFA24A"/><stop offset="1" stop-color="#FF5E3A"/></linearGradient>
-    <radialGradient id="xcslot-spill" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#FF8A3D" stop-opacity="0.55"/><stop offset="1" stop-color="#FF8A3D" stop-opacity="0"/></radialGradient>
-    <filter id="xcslot-blur" x="-60%" y="-30%" width="220%" height="160%"><feGaussianBlur stdDeviation="20"/></filter>
+    <linearGradient id="xcslot-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A2D35"/><stop offset="1" stop-color="#101116"/></linearGradient>
+    <linearGradient id="xcslot-bay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B0C10"/><stop offset="1" stop-color="#22252D"/></linearGradient>
+    <linearGradient id="xcslot-warm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD27A"/><stop offset="1" stop-color="#FF6A3D"/></linearGradient>
+    <filter id="xcslot-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="22"/></filter>
   </defs>
   <rect width="512" height="512" fill="url(#xcslot-bg)"/>
-  <ellipse cx="256" cy="256" rx="230" ry="210" fill="url(#xcslot-spill)"/>
-  <rect x="90" y="110" width="92" height="292" rx="40" fill="url(#xcslot-rim)"/>
-  <rect x="98" y="118" width="76" height="276" rx="33" fill="url(#xcslot-bay)"/>
-  <rect x="330" y="110" width="92" height="292" rx="40" fill="url(#xcslot-rim)"/>
-  <rect x="338" y="118" width="76" height="276" rx="33" fill="url(#xcslot-bay)"/>
-  <path d="M174 150 V362" stroke="#FF9A50" stroke-width="5" stroke-linecap="round" opacity="0.5"/>
-  <path d="M338 150 V362" stroke="#FF9A50" stroke-width="5" stroke-linecap="round" opacity="0.5"/>
-  <rect x="210" y="110" width="92" height="292" rx="40" fill="#FF7A3D" filter="url(#xcslot-blur)"/>
-  <rect x="210" y="110" width="92" height="292" rx="40" fill="url(#xcslot-warm)"/>
-  <rect x="226" y="128" width="22" height="150" rx="11" fill="#FFFFFF" opacity="0.5"/>
-  <rect x="210" y="110" width="92" height="292" rx="40" fill="none" stroke="#FFF2D6" stroke-width="4" opacity="0.6"/>
+  <rect x="96" y="116" width="84" height="280" rx="34" fill="url(#xcslot-bay)" stroke="#3A3E48" stroke-width="6"/>
+  <rect x="332" y="116" width="84" height="280" rx="34" fill="url(#xcslot-bay)" stroke="#3A3E48" stroke-width="6"/>
+  <rect x="214" y="116" width="84" height="280" rx="34" fill="#FF7A3D" filter="url(#xcslot-blur)" opacity="0.85"/>
+  <rect x="214" y="116" width="84" height="280" rx="34" fill="url(#xcslot-warm)"/>
+  <rect x="230" y="134" width="20" height="120" rx="10" fill="#FFFFFF" opacity="0.45"/>
+  <circle cx="138" cy="420" r="9" fill="#4A4F5B"/>
+  <circle cx="256" cy="420" r="9" fill="#FFB35C"/>
+  <circle cx="374" cy="420" r="9" fill="#4A4F5B"/>
 </svg>

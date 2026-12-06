@@ -39,5 +39,5 @@ I lead iOS and everything behind it now: the backend, PoolKit and the CLI. I own
 
 ## Backend
 
-- Infrastructure on Cloudflare and Convex: direct R2 uploads into a sharded Queues and Workflows pipeline
+- Infrastructure on Cloudflare and Convex
 - Self-hosted push notifications and Pool's first production alerting

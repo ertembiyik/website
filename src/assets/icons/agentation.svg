@@ -1,6 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <defs><linearGradient id="agentation-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E8E8EA"/><stop offset="1" stop-color="#B8B8BD"/></linearGradient></defs>
+  <defs>
+    <linearGradient id="agentation-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34304A"/><stop offset="1" stop-color="#131119"/></linearGradient>
+    <linearGradient id="agentation-card" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E6E2EF"/></linearGradient>
+    <linearGradient id="agentation-pin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9A2FF"/><stop offset="1" stop-color="#6E3DF5"/></linearGradient>
+    <filter id="agentation-soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14"/></filter>
+  </defs>
   <rect width="512" height="512" fill="url(#agentation-bg)"/>
-  <path d="M112 560 V226 A78 78 0 0 1 190 148 H322 A78 78 0 0 1 400 226 V560" fill="none" stroke="#1C1C1E" stroke-width="36" stroke-linejoin="round"/>
-  <rect x="208" y="192" width="96" height="32" rx="16" fill="#1C1C1E"/>
+  <g transform="rotate(-6 236 310)">
+    <rect x="94" y="226" width="290" height="196" rx="38" fill="#000000" opacity="0.55" filter="url(#agentation-soft)"/>
+    <rect x="84" y="208" width="290" height="196" rx="38" fill="url(#agentation-card)"/>
+    <rect x="114" y="238" width="84" height="84" rx="24" fill="#D6CFE8"/>
+    <rect x="218" y="252" width="126" height="20" rx="10" fill="#C4BBDA"/>
+    <rect x="218" y="288" width="88" height="20" rx="10" fill="#DAD4E8"/>
+    <rect x="114" y="346" width="230" height="20" rx="10" fill="#DAD4E8"/>
+  </g>
+  <path d="M332 96 A90 90 0 1 1 332 276 H252 V186 A90 90 0 0 1 332 96 Z" fill="#000000" opacity="0.5" filter="url(#agentation-soft)"/>
+  <path d="M326 84 A92 92 0 1 1 326 268 H234 V176 A92 92 0 0 1 326 84 Z" fill="url(#agentation-pin)" stroke="#FFFFFF" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M306 150 L330 134 V218" fill="none" stroke="#FFFFFF" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

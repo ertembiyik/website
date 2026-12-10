@@ -18,15 +18,13 @@ interface Props {
 
 const { title, description = profile.description, home = false, jsonLd, notFound = false } = Astro.props;
 const canonical = notFound ? undefined : new URL(Astro.url.pathname, Astro.site);
-// Hashed, so a new card reaches link previews that cached the old one.
+// INVARIANT: the card's URL is hashed, so a new card reaches link previews that cached the old one.
 const socialImage = new URL(ogCardUrl, Astro.site);
 const pageTitle = home ? title : `${title} · ${profile.name}`;
 
-// Every page except the 404 has a Markdown twin for agents (see src/data/markdown.ts).
 const markdownHref = notFound ? undefined : `${Astro.url.pathname.replace(/\/?$/, "/")}index.md`;
 
-// Inlined so the fonts start downloading before the stylesheet arrives. font-display: block (with the
-// preloads below) means a new document never paints fallback text and then swaps mid view transition.
+// INVARIANT: inlined so fonts load before the stylesheet; font-display: block never swaps text mid view transition.
 const fontFaces = `
 @font-face{font-family:"Inter Variable";font-style:normal;font-display:block;font-weight:400 700;src:url("${interUrl}") format("woff2")}
 @font-face{font-family:"Geist Mono Variable";font-style:normal;font-display:block;font-weight:400 700;src:url("${geistMonoUrl}") format("woff2")}
@@ -83,7 +81,7 @@ const fontFaces = `
           document.documentElement.dataset.intro = "";
         }
       } catch {
-        /* sessionStorage unavailable: play nothing rather than flash. */
+        /* INVARIANT: without sessionStorage, play nothing rather than flash. */
       }
     </script>
 

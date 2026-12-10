@@ -1,9 +1,4 @@
-// Content negotiation for agents. An HTML page requested with `Accept: text/markdown` is answered
-// with its Markdown twin, which Astro builds at <page>/index.md. Every other request is handed to
-// static assets untouched. Neither path copies headers or builds a new Response.
-//
-// Only web-standard globals are used, so this module type-checks against workerd's runtime types
-// and against Bun's in the tests without a cast on either side.
+// INVARIANT: only web-standard globals, so this type-checks against workerd's types and Bun's (tests) without a cast.
 import { prefersMarkdown } from "./accept";
 
 /** The one capability needed from the static-assets binding. */
@@ -17,17 +12,22 @@ function twinOf(requestUrl: string): string {
   return url.href;
 }
 
+/**
+ * Content negotiation for agents. An HTML page requested with `Accept: text/markdown` is answered with its Markdown
+ * twin, which Astro builds at <page>/index.md. Every other request is handed to static assets untouched. Neither path
+ * copies headers or builds a new Response.
+ */
 export async function negotiate(request: Request, assets: Assets): Promise<Response> {
   const isRead = request.method === "GET" || request.method === "HEAD";
-  // A twin (…/index.md) is already Markdown; looking for its own twin would cost a 404 fetch first.
+  // INVARIANT: a twin (…/index.md) is already Markdown; looking for its own twin would cost a 404 fetch first.
   const isTwin = new URL(request.url).pathname.endsWith(".md");
   if (!isRead || isTwin || !prefersMarkdown(request.headers.get("Accept"))) {
     return assets.fetch(request);
   }
 
-  // The original request rides along, so conditional headers revalidate the twin itself.
+  // INVARIANT: the original request rides along, so conditional headers revalidate the twin itself.
   const twin = await assets.fetch(new Request(twinOf(request.url), request));
-  // The twin goes back as the asset layer produced it, body unread: public/_headers already gives
-  // every .md its charset and `Vary: Accept`. A 304 is the Markdown variant revalidating.
+  // INVARIANT: the twin goes back as the asset layer made it; public/_headers gives every .md its charset and Vary.
+  // INVARIANT: a 304 is the Markdown variant revalidating.
   return twin.ok || twin.status === 304 ? twin : assets.fetch(request);
 }

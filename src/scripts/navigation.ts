@@ -1,9 +1,8 @@
-// Client-router glue: which link morphs, how the morph runs, prefetching, and when heavy page setup may start.
+/** Client-router glue: which link morphs, how the morph runs, prefetching, and when heavy page setup may start. */
 
 const path = (location: URL | HTMLAnchorElement) => location.pathname.replace(/\/$/, "");
 
-// The index links one entry from several places, so names go to exactly one link per navigation: the one used,
-// else the one last used for that page, else its row. A navigation from anything else clears them.
+// INVARIANT: names go to one link per navigation: the one used, else the one last used for that page, else its row.
 let used: { path: string; scope: string | undefined } | undefined;
 let leaving = "";
 
@@ -26,9 +25,7 @@ document.addEventListener("astro:before-preparation", (event) => {
   nameOnly(link);
 });
 
-// iPhone Safari paints the page under its status bar and toolbar, beyond what a page snapshot covers, so there the
-// root takes no snapshot (globals.css) and the live pages cross-fade: the one being left stays on screen above the
-// new one and fades out as the new one fades in (`.page-leaving` and `.page-arriving` in globals.css).
+// WORKAROUND: iPhone Safari paints under its bars, past a page snapshot, so there the live pages cross-fade instead.
 const liveFade = CSS.supports("-webkit-touch-callout", "none");
 let leavingPage: { element: HTMLElement; scroll: number } | undefined;
 
@@ -36,7 +33,7 @@ function keepLeavingPage() {
   const element = document.createElement("div");
   element.className = "page-leaving";
   element.inert = true;
-  // Its icon and title travel as snapshots; the copies left behind would show twice and clash by name.
+  // INVARIANT: its icon and title travel as snapshots; the copies left behind would show twice and clash by name.
   for (const el of document.body.querySelectorAll<HTMLElement>("[data-morph], .morph, .squircle")) {
     if (!el.style.viewTransitionName) continue;
     el.style.viewTransitionName = "";
@@ -48,7 +45,7 @@ function keepLeavingPage() {
 }
 
 function crossFade({ element, scroll }: NonNullable<typeof leavingPage>) {
-  // Stays where it was on screen while the router scrolls the new page into place.
+  // INVARIANT: stays where it was on screen while the router scrolls the new page into place.
   element.style.top = `${scrollY - scroll}px`;
   element.addEventListener("animationend", () => element.remove(), { once: true });
   element.classList.add("is-fading");
@@ -64,7 +61,7 @@ function crossFade({ element, scroll }: NonNullable<typeof leavingPage>) {
 document.addEventListener("astro:after-swap", () => {
   if (leavingPage) crossFade(leavingPage);
   leavingPage = undefined;
-  // Icons load lazily on a full load; after a swap they are cached, and lazy loading would paint them frames late.
+  // INVARIANT: after a swap icons are cached, and lazy loading would paint them frames late.
   for (const img of document.body.querySelectorAll<HTMLImageElement>(".squircle img")) {
     img.loading = "eager";
     img.decoding = "sync";
@@ -72,8 +69,8 @@ document.addEventListener("astro:after-swap", () => {
   nameOnly(linkTo(leaving));
 });
 
-// A detail page's back link goes back in history, keeping the index's scroll, when the reader came from within
-// the site; a direct visitor just goes home. The router keeps its own position as history.state.index.
+// INVARIANT: the back link goes back in history (keeping the index's scroll) only when the reader came from the site.
+// SOURCE: the client router keeps its own position as history.state.index.
 document.addEventListener(
   "click",
   (event) => {
@@ -88,7 +85,7 @@ document.addEventListener(
   { capture: true },
 );
 
-// Browsers morph a group's width and height on the main thread (60 fps cap on iPhone); a scale draws the same frames on the compositor.
+// WORKAROUND: browsers morph a group's size on the main thread (60 fps cap on iPhone); a scale runs on the compositor.
 const fromTopLeft = (transform: string, width: number, height: number) =>
   new DOMMatrix()
     .translate(width / 2, height / 2)
@@ -106,7 +103,7 @@ function composite(transition: ViewTransition) {
         if (!pseudoElement?.startsWith("::view-transition-group(")) continue;
         const [from] = effect.getKeyframes();
         if (typeof from?.width !== "string" || typeof from.height !== "string") continue;
-        // WebKit leaves out a transform that is the identity.
+        // WORKAROUND: WebKit leaves out a transform that is the identity.
         const fromTransform = typeof from.transform === "string" ? from.transform : "none";
         const { duration, delay } = effect.getTiming();
         animation.cancel();
@@ -125,7 +122,7 @@ function composite(transition: ViewTransition) {
           ],
           { pseudoElement, duration, delay, easing: from.easing, fill: "both" },
         );
-        // A filling animation outlives its transition and would land on the next group of this name.
+        // INVARIANT: a filling animation outlives its transition and would land on the next group of this name.
         void transition.finished.finally(() => scale.cancel());
       }
     },
@@ -133,7 +130,7 @@ function composite(transition: ViewTransition) {
   );
 }
 
-// Same request as the router's fetch(): <link rel="prefetch"> sends a navigation Accept, which `Vary: Accept` keeps apart.
+// INVARIANT: same request as the router's fetch(); <link rel="prefetch"> sends a navigation Accept, kept apart by Vary.
 const prefetched = new Set<string>();
 const visible = new IntersectionObserver((entries) => {
   for (const { isIntersecting, target } of entries) {
@@ -142,7 +139,7 @@ const visible = new IntersectionObserver((entries) => {
     const { pathname } = target;
     if (prefetched.has(pathname)) continue;
     prefetched.add(pathname);
-    // Read to the end, so the response is cached whole.
+    // INVARIANT: read to the end, so the response is cached whole.
     fetch(pathname, { priority: "low" })
       .then((response) => response.blob())
       .catch(() => prefetched.delete(pathname));

@@ -23,7 +23,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
     "@types/bun": "^1.4.4",
-    "lint-config": "github:ertembiyik/lint-config#v0.1.2",
+    "lint-config": "github:ertembiyik/lint-config#v0.2.0",
     "oxlint": "^1.95.0",
     "oxlint-tsgolint": "^7.0.2008",
     "sharp": "0.35.5",

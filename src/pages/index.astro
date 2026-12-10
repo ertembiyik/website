@@ -7,7 +7,6 @@ import PhotoStack from "../components/PhotoStack.astro";
 import { entryUrl, introParagraphs, loadEntries, workEntry } from "../data/entries";
 import { connect, current, links, profile, writing } from "../data/site";
 
-/** "Feb 2026 – now" → "2026 – now"; "Aug 2022 – Nov 2025" → "2022 – 2025"; "Feb 2022 – Jul 2022" → "2022". */
 const years = (period: string) => {
   const parts = period.split(/\s*[–-]\s*/).map((part) => part.match(/\d{4}/)?.[0] ?? part);
   return [...new Set(parts)].join(" – ");

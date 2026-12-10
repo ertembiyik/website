@@ -118,7 +118,7 @@ const { width, height } = Astro.props;
 
   type Spring = { stiffness: number; damping: number };
 
-  // SOURCE: Apple's spring parameters (perceptual duration in seconds, bounce), for unit mass.
+  // SOURCE: SwiftUI's spring(duration:bounce:), converted to stiffness and damping for unit mass.
   const spring = (duration: number, bounce: number): Spring => {
     const omega = (2 * Math.PI) / duration;
     return { stiffness: omega ** 2, damping: 2 * (1 - bounce) * omega };
@@ -126,20 +126,18 @@ const { width, height } = Astro.props;
 
   const orbSpring = spring(0.5, 0.2);
   const pileSpring = spring(0.3, 0);
-  // INVARIANT: a throw carries momentum, so the deck answers it with a little bounce; a press answers at once, plainly.
   const deckSpring = spring(0.42, 0.25);
   const pressSpring = spring(0.2, 0);
   const pressScale = 0.95;
-  // INVARIANT: a released stretch snaps home quickly, with the slightest overshoot a let-go rubber band has.
   const bounceSpring = spring(0.28, 0.1);
   const liftDuration = 200;
   const perspective = 640;
-  // SOURCE: a card's shadow blur in globals.css; a card that close still shades the one under it.
+  // SOURCE: the card shadow's blur in globals.css; keep the two equal.
   const shadowReach = 32;
   const shadowFadeOut = 0.1;
   const shadowFadeIn = 0.2;
   const spinSpeed = (2 * Math.PI) / 48;
-  // SOURCE: UIScrollView's normal deceleration; a release at v px/ms comes to rest v·d/(1−d) px further on.
+  // SOURCE: UIScrollView.DecelerationRate.normal; a release at v px/ms comes to rest v·d/(1−d) px further on.
   const decelerationRate = 0.998;
   const project = (velocity: number) => (velocity * decelerationRate) / (1 - decelerationRate);
   const transformOf = (pose: Pose) =>
@@ -170,7 +168,6 @@ const { width, height } = Astro.props;
     const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
     const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
     const count = elements.length;
-    // INVARIANT: a swiped card follows 1:1 for half its width, then stretches smoothly toward a stop past the pile's edge.
     const freeDrag = () => pile.offsetWidth / 2;
     const follow = (drag: number): [offset: number, slope: number] => {
       const free = freeDrag();
@@ -213,7 +210,6 @@ const { width, height } = Astro.props;
     let lastTime = 0;
 
     const topCard = () => cards.find((card) => slotOf(card) === 0);
-    // INVARIANT: the front photo is off the ring; swapping angles when a card comes to the front keeps the rest in place.
     let ringAngle = new Map<Card, number>();
     const spaceRing = () => {
       const ring = cards.filter((card) => slotOf(card) !== 0).sort((a, b) => a.angle - b.angle);
@@ -230,7 +226,6 @@ const { width, height } = Astro.props;
       if (card.liftUntil > now) {
         return { x: card.liftX, y: -12, z: count, rx: 0, ry: 0, rz: Math.sign(card.liftX) * 10, s: 1.04, shade: 0 };
       }
-      // INVARIANT: all cards leave the pile in one move; one after another, the photo showing at its edge kept changing.
       if (!orb.open) return pilePose(slot, card.rest);
 
       const { x: reachX, y: reachY } = reach(orb.radius);
@@ -260,7 +255,7 @@ const { width, height } = Astro.props;
       };
     };
 
-    // INVARIANT: every card shares one box, so its drawn outline is that box's corners projected through its transform.
+    // INVARIANT: every card is the size of the first, whose box this projects.
     const outline = (pose: Pose) => {
       const matrix = new DOMMatrix(transformOf(pose));
       const { offsetWidth: w, offsetHeight: h } = elements[0];
@@ -275,7 +270,6 @@ const { width, height } = Astro.props;
         return [point.x / point.w, point.y / point.w] as const;
       });
     };
-    // SOURCE: separating axis test; two convex outlines are `gap` apart when some edge of either has them that far apart.
     const within = (a: Pose, b: Pose, gap: number) => {
       const [p, q] = [outline(a), outline(b)];
       return ![p, q].some((shape) =>
@@ -324,7 +318,6 @@ const { width, height } = Astro.props;
       lastTime = now;
       const animate = !reduceMotion.matches;
 
-      // INVARIANT: the ring holds still while cards come out from under the front photo, so each reaches its place.
       const emerging = cards.some((card) => card.emerging);
       if (orb.open && animate && gesture.kind !== "spin" && !emerging) {
         spinRate += ((hovered ? 0 : spinSpeed) - spinRate) * (1 - Math.exp(-dt * 2));
@@ -352,14 +345,12 @@ const { width, height } = Astro.props;
       const fading = new Set<Card>();
       if (front && orb.open) {
         const held = cards.filter((card) => card.emerging);
-        // INVARIANT: only cards headed in front of the front photo ever switch layers with it.
         const frontGoal = goals[cards.indexOf(front)];
         const nearer = held.filter((card) => goals[cards.indexOf(card)].z > frontGoal.z);
         const clear = nearer.every((card) => {
           const goal = goals[cards.indexOf(card)];
           return Math.hypot(goal.x - card.pose.x, goal.y - card.pose.y) < 1 || !within(card.pose, front.pose, 0);
         });
-        // INVARIANT: cards resting in the front photo's shadow switch layers while both shadows are faded out, so none jumps.
         const shaded = nearer.filter((card) => within(card.pose, front.pose, shadowReach));
         if (clear && animate && shaded.length > 0) for (const card of [front, ...shaded]) fading.add(card);
         if (clear && [...fading].every((card) => card.shadow === 0)) {
@@ -399,7 +390,6 @@ const { width, height } = Astro.props;
       [leaving.angle, arriving.angle] = [arriving.angle, leaving.angle];
     };
 
-    /** Sends the top card to the back, swinging out toward `side` (as far as `reach`); every other card moves up a slot. */
     const shuffle = (side: 1 | -1 = 1, reach = 0) => {
       const top = topCard();
       const next = cards.find((card) => slotOf(card) === 1);
@@ -439,7 +429,6 @@ const { width, height } = Astro.props;
       const rect = pile.getBoundingClientRect();
       const pileX = rect.left + rect.width / 2;
       const radius = clamp(innerWidth / 2 - 70, 112, 200);
-      // INVARIANT: slide the orb right when the column hugs the window's left edge, so the ring stays on screen.
       const offsetX = Math.max(0, radius + 60 - pileX);
       const centerX = pileX + offsetX;
       const centerY = rect.top + rect.height / 2;
@@ -456,7 +445,6 @@ const { width, height } = Astro.props;
         steerY: pointer?.y ?? centerY,
       };
       spaceRing();
-      // INVARIANT: open with a gap facing the viewer, so the nearest cards land beside the front photo, not over it.
       const step = (2 * Math.PI) / ringAngle.size;
       const facing = spin + clamp((orb.steerX - centerX) / reach(radius).x, -1, 1) * 0.55;
       spin -= facing - step * Math.round(facing / step);
@@ -491,7 +479,6 @@ const { width, height } = Astro.props;
         gesture = { kind: "spin", ...drag };
       } else if (top) {
         top.held = true;
-        // INVARIANT: pick the card up where it is, even mid-flight, so nothing jumps under the finger.
         gesture = { kind: "flip", card: top, startX: press.x, grabX: top.pose.x, ...drag };
       } else {
         return;
@@ -511,12 +498,11 @@ const { width, height } = Astro.props;
         if (orb.open) spinRate = clamp((ended.velocity * 1000) / orb.radius, -6, 6);
       } else {
         const { card } = ended;
-        // SOURCE: a finger that stopped before lifting carries no speed, like UIKit's pan gestures.
+        // SOURCE: UIKit's pan gestures: a finger that stopped before lifting carries no speed.
         const velocity = event.timeStamp - ended.lastTime > 60 ? 0 : ended.velocity;
         const [x, slope] = follow(ended.grabX + ended.lastX - ended.startX);
         card.held = false;
         card.velocity = { ...zeroPose(), x: velocity * 1000 * slope, rz: velocity * 80 * slope };
-        // INVARIANT: let go in the stretch, or flicked to coast into it, the card goes to the back; otherwise it springs home.
         const landing = x + project(velocity * slope);
         if (!cancelled && Math.abs(landing) > freeDrag() && Math.sign(landing) === Math.sign(x || landing)) {
           shuffle(landing < 0 ? -1 : 1, landing);
@@ -569,7 +555,7 @@ const { width, height } = Astro.props;
     pile.addEventListener("pointercancel", (event) => release(event, true));
 
     pile.addEventListener("click", (event) => {
-      // WORKAROUND: touch taps were handled on pointerup; ignore the click that follows them.
+      // WORKAROUND: a touch tap also fires a compatibility click after pointerup, which already handled it.
       if (event.timeStamp - touchEndedAt < 800) return;
       const card = cardFor(event.target);
       if (orb.open && card && slotOf(card) !== 0) bringToFront(card);
@@ -595,7 +581,6 @@ const { width, height } = Astro.props;
       },
       { passive: true, signal },
     );
-    // INVARIANT: a tap outside the open orb only closes it, like dismissing a menu: its click is swallowed.
     let swallowClickUntil = -Infinity;
     document.addEventListener(
       "pointerdown",
@@ -616,7 +601,6 @@ const { width, height } = Astro.props;
       },
       { capture: true, signal },
     );
-    // INVARIANT: a sideways trackpad swipe turns the open orb; cancelling it also keeps swipe-back from firing.
     window.addEventListener(
       "wheel",
       (event) => {

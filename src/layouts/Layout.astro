@@ -18,13 +18,11 @@ interface Props {
 
 const { title, description = profile.description, home = false, jsonLd, notFound = false } = Astro.props;
 const canonical = notFound ? undefined : new URL(Astro.url.pathname, Astro.site);
-// INVARIANT: the card's URL is hashed, so a new card reaches link previews that cached the old one.
 const socialImage = new URL(ogCardUrl, Astro.site);
 const pageTitle = home ? title : `${title} · ${profile.name}`;
 
 const markdownHref = notFound ? undefined : `${Astro.url.pathname.replace(/\/?$/, "/")}index.md`;
 
-// INVARIANT: inlined so fonts load before the stylesheet; font-display: block never swaps text mid view transition.
 const fontFaces = `
 @font-face{font-family:"Inter Variable";font-style:normal;font-display:block;font-weight:400 700;src:url("${interUrl}") format("woff2")}
 @font-face{font-family:"Geist Mono Variable";font-style:normal;font-display:block;font-weight:400 700;src:url("${geistMonoUrl}") format("woff2")}
@@ -81,7 +79,7 @@ const fontFaces = `
           document.documentElement.dataset.intro = "";
         }
       } catch {
-        /* INVARIANT: without sessionStorage, play nothing rather than flash. */
+        delete document.documentElement.dataset.intro;
       }
     </script>
 

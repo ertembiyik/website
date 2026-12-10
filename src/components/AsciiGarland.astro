@@ -38,7 +38,6 @@ const oklab = ([r, g, b]: Vec3): Vec3 => {
     0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
   ];
 };
-/** Linear-light Display P3; inside the gamut when every channel is within 0…1. */
 const linearP3 = ([L, a, b]: Vec3): Vec3 => {
   const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
   const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
@@ -48,10 +47,6 @@ const linearP3 = ([L, a, b]: Vec3): Vec3 => {
   const bl = -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s;
   return [0.8224621 * r + 0.177538 * g, 0.0331941 * r + 0.9668058 * g, 0.0170827 * r + 0.0723974 * g + 0.9105199 * bl];
 };
-/**
- * Lifts dark tones and adds chroma, then pulls chroma back until the colour fits Display P3. Foliage stays a step
- * dimmer so the flowers carry the light.
- */
 const glow = (colour: Vec3): Vec3 => {
   const [L, a, b] = oklab(colour);
   const foliage = a < -0.03 && b > 0;
@@ -106,7 +101,6 @@ const sampleCell = (col: number, row: number) => {
 
 const cells = Array.from({ length: rows }, (_, row) => Array.from({ length: cols }, (_, col) => sampleCell(col, row)));
 
-// INVARIANT: the k-means palette is deterministic and runs in OKLab, so its steps are even to the eye.
 const drawn = cells.flat().flatMap((cell) => (cell ? [cell.colour] : []));
 const distance = (a: Vec3, b: Vec3) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
 let palette: Array<Vec3> = Array.from({ length: tones }, (_, i) => drawn[Math.floor((i / tones) * drawn.length)] ?? [0, 0, 0]);
@@ -135,7 +129,6 @@ for (let pass = 0; pass < 12; pass++) {
 const p3 = (tone: Vec3) =>
   `color(display-p3 ${linearP3(tone).map((value) => toGamma(Math.min(1, Math.max(0, value))).toFixed(4)).join(" ")})`;
 const css = palette.map((tone, i) => `.garland .g${i}{color:${p3(tone)}}`).join("");
-/** Per tone for the script: OKLab, to find flowers by colour, then the Display P3 colour it draws with. */
 const toneData = JSON.stringify(
   palette.map((tone) => [
     ...tone.map((value) => Number(value.toFixed(3))),
@@ -230,71 +223,49 @@ const art = cells
     wing: number;
   };
 
-  /**
-   * Plants spring toward the wave field with periods in this range (seconds); it drifts slowly across the bed so
-   * neighbours move together instead of tearing apart.
-   */
-  const periods = [1.15, 1.5];
+  const swayPeriodRangeS = [1.15, 1.5];
   const bounce = 0.35;
-  /** How fast a disturbance travels through the wave field, in columns a second. */
-  const waveSpeed = 55;
-  /** How quickly a disturbance in the wave field fades. */
+  const waveSpeedColsPerS = 55;
   const waveDamping = 1.6;
-  /** How firmly the wave field settles back to the wind. */
   const waveSettle = 6;
-  /** The hand's reach past its point, in columns. */
-  const handRadius = 1.4;
-  /** How quickly (seconds) the point where the hand holds a stem catches up, so stepped pointer events move it smoothly. */
-  const grip = 0.015;
+  const handRadiusCols = 1.4;
+  const gripTimeS = 0.015;
   /** The hand is a soft spring: a touched point gives firmness / (1 + firmness) of the way to it, against the stem. */
   const firmness = 2;
-  /** The time constant (seconds) with which a swipe drags what it passes through toward its own speed. */
-  const drag = 0.05;
-  /** Below this swipe speed (columns a second) the soft hand alone does the pushing. */
-  const brushSlow = 80;
-  /** At and above this swipe speed (columns a second) a swipe drags fully. */
-  const brushFast = 250;
+  const dragTimeS = 0.05;
+  const brushSlowColsPerS = 80;
+  const brushFastColsPerS = 250;
   /** A swipe flicks a head no faster than this share of the speed it swings through rest at from full bend. */
   const brushFlick = 0.7;
-  /** How fast a released stem springs back home, in radians a second. */
-  const whipRate = 38;
-  /** Just short of critical, so a released stem settles in one smooth move instead of wobbling. */
-  const whipDamping = 0.85;
-  /** How far (columns) a flower head is pushed before it slips off the hand. */
-  const maxBend = 5;
-  /** A gust rolls across the bed for `gustRun` seconds out of every `gustCycle`. */
-  const gustCycle = 8;
-  const gustRun = 3;
-  /** Rows of headroom in each glyph's slot for ascenders and descenders. */
-  const overhang = 0.35;
-  /** The glow's blur radius. */
-  const glowBlur = 3;
-  /** The glow's brightness when added over the art. */
+  const whipRateRadPerS = 38;
+  const whipDampingRatio = 0.85;
+  const maxBendCols = 5;
+  const gustCycleS = 8;
+  const gustRunS = 3;
+  const overhangRows = 0.35;
+  const glowBlurPx = 3;
   const glowStrength = 0.32;
   /** Floats per instance: column, row, glyph, r, g, b, plant (-1 foliage, -2 placed freely), give, backed, alpha. */
   const stride = 10;
-  /** Untouched, frames come from a timer at this rate instead of polling every display frame. */
   const idleFps = 24;
-  /** Butterfly wing colours in Display P3: sky blue, white, lemon and lilac. */
-  const wingColours = [[0.46, 0.77, 1], [0.95, 0.97, 1], [1, 0.89, 0.43], [0.79, 0.63, 1]] as const;
-  /**
-   * Butterfly wings from open to folded, either side of a body two rows tall: forewings beside it on the top row,
-   * hindwings beside its tail below.
-   */
+  const wingColoursP3 = [[0.46, 0.77, 1], [0.95, 0.97, 1], [1, 0.89, 0.43], [0.79, 0.63, 1]] as const;
   const wingFrames = [
     [["\\", "/"], ["/", "\\"]],
     [["|", "|"], ["|", "|"]],
     [["'", "'"], [".", "."]],
   ] as const;
-  /** After this long (ms) with no scrolling, pointer or keys, the breeze dies down, the bees land and drawing stops. */
-  const restAfter = 8000;
+  const restAfterMs = 8000;
 
   const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
   const wrap = (value: number, size: number) => ((value % size) + size) % size;
-  /** A cantilever rooted at the ground: how far height `s` moves under a unit load at height `c`. */
+  const rowCentre = (row: number) => row - 0.5;
+  const yieldToInput = () =>
+    new Promise((resolve) => {
+      setTimeout(resolve);
+    });
+  // SOURCE: Euler–Bernoulli deflection at height `s` of a cantilever rooted at the ground, under a unit load at height `c`.
   const flex = (s: number, c: number) => (s <= c ? (s * s * (3 * c - s)) / 6 : (c * c * (3 * s - c)) / 6);
 
-  // INVARIANT: the vertex shader snaps each glyph to device pixels, so atlas texels land 1:1 and characters stay crisp.
   const vertexSource = `#version 300 es
     layout(location = 0) in vec2 a_cell;
     layout(location = 1) in float a_glyph;
@@ -340,7 +311,6 @@ const art = cells
       v_backed = a_backed;
     }`;
 
-  // INVARIANT: flower heads paint an opaque cell behind their glyph, so drawing back to front lets the nearer one cover.
   const fragmentSource = `#version 300 es
     precision mediump float;
     uniform sampler2D u_atlas;
@@ -398,12 +368,7 @@ const art = cells
     const rows = row + 1;
     const ground = rows - 1;
 
-    // MARK: Flowers: connected patches of one non-green hue; stems and leaves go with the flower that fills their column
     const green = tones.map(([, a, b]) => a < -0.03 && b > -0.02);
-    /**
-     * Same flower: the same hue (petal outlines are darker but share it), or both near-white. A table per pair of
-     * tones, since the flood fill below asks for every neighbour.
-     */
     const sameFlower = new Uint8Array(tones.length * tones.length);
     tones.forEach(([l1, a1, b1], x) =>
       tones.forEach(([l2, a2, b2], y) => {
@@ -479,7 +444,6 @@ const art = cells
       if (flower < 0) return -1;
       return indexOf.get(flower) ?? indexOf.set(flower, indexOf.size).get(flower)!;
     });
-    // INVARIANT: a head is solid; a stem showing through a gap between petals takes their colour or stays behind as a hole.
     const cellIndex = new Map(read.map((cell, i) => [cell.row * cols + cell.col, i]));
     read.forEach((cell, i) => {
       if (flowerAt(cell.row * cols + cell.col) >= 0) return;
@@ -516,7 +480,7 @@ const art = cells
         head,
         centre,
         extent,
-        omega: (2 * Math.PI) / (periods[0]! + (periods[1]! - periods[0]!) * (0.5 + 0.5 * Math.sin(centre * 0.04))),
+        omega: (2 * Math.PI) / (swayPeriodRangeS[0]! + (swayPeriodRangeS[1]! - swayPeriodRangeS[0]!) * (0.5 + 0.5 * Math.sin(centre * 0.04))),
         length: Math.max(2, ground - head),
         y: 0,
         v: 0,
@@ -533,17 +497,13 @@ const art = cells
         whipping: false,
       };
     });
-    const order = [...plants].sort((a, b) => b.cells.length - a.cells.length);
-    /**
-     * How far a plant sits from rest at height `s` above the ground: the stem's shape under its loads, and the head
-     * riding its tip as one piece (tilting it would shear the head's rows apart).
-     */
+    // INVARIANT: instances draw in order with no depth test over the opaque cells behind heads, so bigger flowers go first.
+    const backToFront = [...plants].sort((a, b) => b.cells.length - a.cells.length);
     const bend = (plant: Plant, s: number) => {
       const { length, load, push, at } = plant;
       return s < length ? load * flex(s, length) + push * flex(s, at) : plant.y;
     };
     const offsetAt = (plant: Plant, r: number) => bend(plant, ground - r) + plant.whip[r]!;
-    /** The plant's outline at row `at`, blended between rows, so the edge the hand slides along is smooth. */
     const outline = (plant: Plant, at: number): [number, number] | undefined => {
       const r = Math.floor(at);
       const f = at - r;
@@ -555,7 +515,6 @@ const art = cells
     const foliageTop = Math.min(ground, ...foliage.map((cell) => cell.row));
     const foliageGive = (at: number) => 0.7 * Math.pow(clamp((ground - at) / Math.max(3, ground - foliageTop), 0, 1), 1.5);
 
-    // INVARIANT: instances go back to front: foliage, then bigger flowers behind smaller ones.
     const glyphs = [...new Set([...read.map((cell) => cell.char), "8", "/", "\\", ".", "-", "|", "'", "i"])];
     const glyphIndex = new Map(glyphs.map((char, i) => [char, i]));
     const instance = (out: Float32Array, at: number, cell: Cell, plant: number, give: number, backed: boolean) => {
@@ -565,33 +524,29 @@ const art = cells
     const instances = new Float32Array(read.length * stride);
     let count = 0;
     for (const cell of foliage) instance(instances, count++, cell, -1, foliageGive(cell.row), false);
-    for (const plant of order) {
+    for (const plant of backToFront) {
       const index = plants.indexOf(plant);
       for (const cell of plant.cells) instance(instances, count++, cell, index, plant.head, cell.row <= plant.head);
     }
-    /** About one bee per this many columns in view. */
-    const beeSpacing = 90;
+    const colsPerBee = 90;
     const maxBees = 12;
-    /** About one butterfly per this many columns in view. */
-    const butterflySpacing = 160;
+    const colsPerButterfly = 160;
     const maxButterflies = 6;
-    /** Glyph slots: a bee is a body, two wings and a trail of up to four; a butterfly is four wings and a body. */
-    const beeSlots = maxBees * 7 + maxButterflies * 6;
+    const glyphsPerBee = 7;
+    const glyphsPerButterfly = 6;
+    const beeSlots = maxBees * glyphsPerBee + maxButterflies * glyphsPerButterfly;
     const beeData = new Float32Array(beeSlots * stride);
-    /** The per-frame state texture's width: row 0 holds the wave field, rows 1… every plant's offset per row. */
     const stateWidth = Math.max(cols, plants.length);
     const stems = new Float32Array(plants.length * rows);
 
-    // INVARIANT: reading the art and building the scene are two tasks, so neither holds up a tap for long.
-    await new Promise((resolve) => {
-      setTimeout(resolve);
-    });
+    await yieldToInput();
     if (!isCurrent()) return;
     const canvas = document.createElement("canvas");
     const gl = canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: false });
     if (!gl) return;
     if ("drawingBufferColorSpace" in gl) gl.drawingBufferColorSpace = "display-p3";
     canvas.className = "garland-canvas";
+    // INVARIANT: the canvas draws its first frame in the task that inserts it, or the static art gives way to an empty one.
     host.append(canvas);
 
     type Graphics = {
@@ -667,10 +622,6 @@ const art = cells
       measure();
     };
 
-    /**
-     * Draws every distinct glyph once, white, into an atlas at device resolution, plus a blurred copy for the glow.
-     * Rebuilt only when the glyph size or pixel density changes.
-     */
     const rasterise = (size: number, ratio: number, family: string) => {
       if (!graphics) return;
       const probe = document.createElement("canvas").getContext("2d")!;
@@ -679,9 +630,9 @@ const art = cells
       const metricsText = probe.measureText("M");
       const advance = metricsText.width;
       const line = size * 0.975 * ratio;
-      const margin = Math.ceil(glowBlur * 3 * ratio);
-      const slot = [Math.ceil(advance) + margin * 2, Math.ceil(line * (1 + overhang * 2)) + margin * 2];
-      const lead = [margin, margin + Math.round(line * overhang)];
+      const margin = Math.ceil(glowBlurPx * 3 * ratio);
+      const slot = [Math.ceil(advance) + margin * 2, Math.ceil(line * (1 + overhangRows * 2)) + margin * 2];
+      const lead = [margin, margin + Math.round(line * overhangRows)];
       const slotColumns = 8;
       const atlas = [slot[0]! * slotColumns, slot[1]! * Math.ceil(glyphs.length / slotColumns)];
       const sharp = document.createElement("canvas");
@@ -701,7 +652,7 @@ const art = cells
       soft.width = atlas[0]!;
       soft.height = atlas[1]!;
       const softCtx = soft.getContext("2d")!;
-      softCtx.filter = `blur(${glowBlur * ratio}px)`;
+      softCtx.filter = `blur(${glowBlurPx * ratio}px)`;
       softCtx.drawImage(sharp, 0, 0);
       for (const [handle, source] of [[graphics.atlas, sharp], [graphics.glow, soft]] as const) {
         gl.bindTexture(gl.TEXTURE_2D, handle);
@@ -722,19 +673,17 @@ const art = cells
       canvas.style.cssText = `left:0;top:${box.offsetTop}px;width:${width}px;height:${height}px`;
     };
 
-    /** The field the flowers lean into: a slow sway plus a gust rolling across, which the hand disturbs. */
     const field = new Float32Array(cols);
     const fieldVelocity = new Float32Array(cols);
     const wind = (at: number, t: number) => {
-      // INVARIANT: whole waves per repeat of the art, so the breeze joins up at the seam.
+      // INVARIANT: whole waves per repeat of the art, or the breeze breaks at the seam where the painting tiles.
       const phase = (at / cols) * 2 * Math.PI;
       const sway = 0.4 * Math.sin(t * 0.8 + phase * 3) + 0.2 * Math.sin(t * 1.9 + phase * 7 + 1.3);
-      const run = (t % gustCycle) / gustRun;
+      const run = (t % gustCycleS) / gustRunS;
       if (run > 1) return sway;
       const distance = wrap(at - run * cols + cols / 2, cols) - cols / 2;
       return sway + 1.4 * Math.sin(Math.PI * run) * Math.exp(-((distance / 18) ** 2));
     };
-    /** How awake the meadow is: 1 while anyone is around, easing to 0 as it rests. */
     let lively = 1;
     const breeze = new Float32Array(cols);
     const fieldAt = (at: number) => {
@@ -763,10 +712,6 @@ const art = cells
       });
     const bees: Array<Bee> = [];
     const butterflies: Array<Butterfly> = [];
-    /**
-     * A flower in view that nothing else is visiting, at random; with `away`, preferably one at least that many columns
-     * from the flier, so it crosses the meadow, and with `tall`, only flowers whose heads top the meadow.
-     */
     const pick = (flier?: Bee | Butterfly, away = 0, tall = false) => {
       const taken = (spot: { target: number; shift: number }) =>
         [...bees, ...butterflies].some((other) => other !== flier && other.target === spot.target && other.shift === spot.shift);
@@ -776,15 +721,14 @@ const art = cells
       const pool = far.length ? far : free.length ? free : choices;
       return pool[Math.floor(Math.random() * pool.length)];
     };
-    /** A random wing colour, one no other butterfly in view is wearing while there are any left. */
     const wingFor = () => {
-      const unused = wingColours.map((_, i) => i).filter((i) => !butterflies.some((other) => other.wing === i));
-      const pool = unused.length ? unused : wingColours.map((_, i) => i);
+      const unused = wingColoursP3.map((_, i) => i).filter((i) => !butterflies.some((other) => other.wing === i));
+      const pool = unused.length ? unused : wingColoursP3.map((_, i) => i);
       return pool[Math.floor(Math.random() * pool.length)]!;
     };
     const flock = () => {
       const width = view.last - view.first;
-      const wanted = clamp(Math.round(width / butterflySpacing), 1, maxButterflies);
+      const wanted = clamp(Math.round(width / colsPerButterfly), 1, maxButterflies);
       butterflies.length = Math.min(butterflies.length, wanted);
       while (butterflies.length < wanted) {
         const spot = pick(undefined, 0, true);
@@ -805,7 +749,7 @@ const art = cells
           wing: wingFor(),
         });
       }
-      const count = clamp(Math.round(width / beeSpacing), 1, maxBees);
+      const count = clamp(Math.round(width / colsPerBee), 1, maxBees);
       bees.length = Math.min(bees.length, count);
       while (bees.length < count) {
         const spot = pick();
@@ -827,7 +771,6 @@ const art = cells
     const fly = (t: number, h: number) => {
       for (const bee of bees) {
         const inView = bee.target < plants.length && plants[bee.target]!.centre + bee.shift > view.first && plants[bee.target]!.centre + bee.shift < view.last;
-        // INVARIANT: a resting bee stays on its flower until something stirs.
         if ((t > bee.until && lively > 0.5) || !inView) {
           Object.assign(bee, pick(bee) ?? {});
           bee.until = t + 2.5 + Math.random() * 3.5;
@@ -858,10 +801,6 @@ const art = cells
       }
     };
 
-    /**
-     * Butterflies flutter on about four wingbeats a second toward a spot above their flower, then settle on the head and
-     * ride it as it sways, wings opening and closing slowly. A hand that comes close sends them to another flower.
-     */
     const flutter = (t: number, h: number) => {
       for (const butterfly of butterflies) {
         const inView = butterfly.target < plants.length && plants[butterfly.target]!.centre + butterfly.shift > view.first && plants[butterfly.target]!.centre + butterfly.shift < view.last;
@@ -920,10 +859,6 @@ const art = cells
       }
     };
 
-    /**
-     * Writes the bees and butterflies as freely placed glyph instances: a bee is a gold body, pale wings and a fading
-     * gold trail; a butterfly is coloured wings around a pale body, bobbing a little with each wingbeat.
-     */
     const placeFliers = (t: number) => {
       beeData.fill(0);
       let slot = 0;
@@ -943,7 +878,7 @@ const art = cells
         const open = (1 + Math.cos(butterfly.flap)) / 2;
         const wings = wingFrames[lively < 0.15 || open > 0.66 ? 0 : open > 0.33 ? 1 : 2];
         const row = butterfly.row + (butterfly.landed || t < butterfly.glide ? 0 : Math.sin(butterfly.flap) * 0.3);
-        const colour = [...wingColours[butterfly.wing]!] as [number, number, number];
+        const colour = [...wingColoursP3[butterfly.wing]!] as [number, number, number];
         wings.forEach(([left, right], line) => {
           if (left) put(left, { col: butterfly.col - 1, row: row + line }, colour, line ? 0.85 : 1);
           if (right) put(right, { col: butterfly.col + 1, row: row + line }, colour, line ? 0.85 : 1);
@@ -961,7 +896,6 @@ const art = cells
       const origin = box.getBoundingClientRect().left - host.getBoundingClientRect().left;
       view = { origin, first: -origin / advance, last: (canvas.width / ratio - origin) / advance };
 
-      // INVARIANT: the only per-frame upload: the wave field and each plant's offset per row, a few thousand floats.
       plants.forEach((plant, i) => {
         for (let r = plant.crown; r <= ground; r++) stems[r * plants.length + i] = offsetAt(plant, r);
       });
@@ -1002,7 +936,6 @@ const art = cells
           gl.uniform1f(uniforms.u_origin!, (origin + shift * advance) * ratio);
           gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, count);
         }
-        // INVARIANT: bees fly across the whole width, so they're drawn once rather than with every repeat of the painting.
         gl.uniform1f(uniforms.u_origin!, origin * ratio);
         gl.bindVertexArray(beeArray);
         gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, beeCount);
@@ -1010,34 +943,28 @@ const art = cells
       gl.bindVertexArray(null);
     };
 
-    /**
-     * Whether the hand is at a plant this step, and at what height: where the plant would have to be there for its edge
-     * to sit at the hand. It can push, never pull.
-     */
     const press = (plant: Plant) => {
-      // INVARIANT: rows are centred half a row below their top edge.
-      const at = hand ? hand.row - 0.5 : ground;
+      const at = hand ? rowCentre(hand.row) : ground;
       const reach = outline(plant, at);
       if (!hand || !reach || at > ground - 1) {
         plant.side = 0;
         plant.slipping = false;
         return undefined;
       }
-      // INVARIANT: lower down the stem is stiffer and a small push swings the head far; past maxBend the hand slips off.
       const s = ground - at;
       const offset = bend(plant, s) + plant.whip[Math.round(at)]!;
       const left = reach[0] + offset;
       const right = reach[1] + 1 + offset;
-      if (hand.col < left - handRadius - 1 || hand.col > right + handRadius + 1) {
+      if (hand.col < left - handRadiusCols - 1 || hand.col > right + handRadiusCols + 1) {
         plant.side = 0;
         plant.slipping = false;
         return undefined;
       }
-      if (plant.slipping || hand.col < left - handRadius || hand.col > right + handRadius) return undefined;
+      if (plant.slipping || hand.col < left - handRadiusCols || hand.col > right + handRadiusCols) return undefined;
       plant.side ||= hand.col < (left + right) / 2 ? 1 : -1;
-      const goal = plant.side > 0 ? hand.col + handRadius - reach[0] : hand.col - handRadius - reach[1] - 1;
+      const goal = plant.side > 0 ? hand.col + handRadiusCols - reach[0] : hand.col - handRadiusCols - reach[1] - 1;
       const { length } = plant;
-      if (Math.abs(goal) > maxBend * (s < length ? flex(s, s) / flex(length, s) : 1)) {
+      if (Math.abs(goal) > maxBendCols * (s < length ? flex(s, s) / flex(length, s) : 1)) {
         plant.slipping = true;
         return undefined;
       }
@@ -1048,21 +975,19 @@ const art = cells
       for (let i = 0; i < cols; i++) {
         const laplacian = field[wrap(i - 1, cols)]! + field[wrap(i + 1, cols)]! - 2 * field[i]!;
         fieldVelocity[i]! +=
-          (waveSpeed * waveSpeed * laplacian - waveDamping * fieldVelocity[i]! - waveSettle * (field[i]! - breeze[i]!)) * h;
+          (waveSpeedColsPerS * waveSpeedColsPerS * laplacian - waveDamping * fieldVelocity[i]! - waveSettle * (field[i]! - breeze[i]!)) * h;
       }
       for (let i = 0; i < cols; i++) field[i]! += fieldVelocity[i]! * h;
 
       for (const plant of plants) {
         const { length } = plant;
         const w = plant.omega;
-        // INVARIANT: the stem holds its head with a cantilever's stiffness, and the wind pushes on the head.
         const tip = flex(length, length);
         const mass = 1 / (tip * w * w);
         let stiffness = 1 / tip;
         let pull = fieldAt(plant.centre) / tip;
         const touch = press(plant);
         const was = plant.touching;
-        // INVARIANT: the head keeps its own weight under the soft hand, so a push bends it gradually.
         let s = 0;
         let firm = 0;
         let reach = 0;
@@ -1070,10 +995,9 @@ const art = cells
         plant.touching = false;
         if (touch) {
           s = Math.min(touch.s, length);
-          // INVARIANT: a new touch, or a jump to another height, starts from where the plant is there, so nothing jumps.
           if (!was || Math.abs(s - plant.grabbed) > 1) plant.held = bend(plant, s);
           plant.grabbed = s;
-          plant.held += (touch.goal - plant.held) * (1 - Math.exp(-h / grip));
+          plant.held += (touch.goal - plant.held) * (1 - Math.exp(-h / gripTimeS));
           const low = flex(s, s);
           const cross = flex(length, s);
           reach = cross / tip;
@@ -1085,21 +1009,18 @@ const art = cells
             pull += (firm * reach * plant.held) / (1 + soft);
           }
         }
-        // INVARIANT: implicit in the stiffness so a firm hand stays steady; a head swings no faster than through rest.
+        // INVARIANT: the stiffness term stays implicit; an explicit step goes unstable under a firm hand.
         const speed = (plant.v + (h * (pull - stiffness * plant.y)) / mass) / (1 + 2 * (1 - bounce) * w * h + (h * h * stiffness) / mass);
-        plant.v = clamp(speed, -maxBend * w, maxBend * w);
-        plant.y = clamp(plant.y + plant.v * h, -maxBend * 1.5, maxBend * 1.5);
-        // INVARIANT: the touched point settles between the plant and the hand; the hand lets go once it no longer presses.
+        plant.v = clamp(speed, -maxBendCols * w, maxBendCols * w);
+        plant.y = clamp(plant.y + plant.v * h, -maxBendCols * 1.5, maxBendCols * 1.5);
         let push = 0;
         if (plant.touching) {
           push = firm * (plant.held - (plant.y * reach + soft * plant.held) / (1 + soft));
           if (plant.side * push <= 0) plant.touching = false;
         }
-        // INVARIANT: on the head, the hand pushes the head itself and the stem keeps its free shape.
         if (!plant.touching || s >= length) push = 0;
         const load = (plant.y - push * flex(length, s)) / tip;
         const at = push ? s : 0;
-        // INVARIANT: let go, the stem springs back from where it was instead of jumping there.
         const released = was && !plant.touching;
         if (released) for (let r = plant.crown; r <= ground; r++) plant.whip[r]! += bend(plant, ground - r);
         plant.load = load;
@@ -1112,7 +1033,7 @@ const art = cells
         if (plant.whipping) {
           let moving = false;
           for (let r = plant.crown; r <= ground; r++) {
-            plant.whipSpeed[r]! -= (whipRate * whipRate * plant.whip[r]! + 2 * whipDamping * whipRate * plant.whipSpeed[r]!) * h;
+            plant.whipSpeed[r]! -= (whipRateRadPerS * whipRateRadPerS * plant.whip[r]! + 2 * whipDampingRatio * whipRateRadPerS * plant.whipSpeed[r]!) * h;
             plant.whip[r]! += plant.whipSpeed[r]! * h;
             moving ||= Math.abs(plant.whip[r]!) > 0.005 || Math.abs(plant.whipSpeed[r]!) > 0.05;
           }
@@ -1148,9 +1069,8 @@ const art = cells
       lastTime = now;
       const t = now / 1000;
       if (hand) hand.speed *= Math.exp(-dt * 10);
-      const resting = !hand && now - lastActivity > restAfter;
+      const resting = !hand && now - lastActivity > restAfterMs;
       lively += ((resting ? 0 : 1) - lively) * (1 - Math.exp(-dt * 1.5));
-      // INVARIANT: the wind is worked out once per column per frame, not once per physics step.
       for (let i = 0; i < cols; i++) breeze[i] = wind(i, t) * lively;
       const substeps = Math.ceil(dt * 120);
       for (let s = 0; s < substeps; s++) step(t, dt / substeps);
@@ -1159,17 +1079,13 @@ const art = cells
       if (hand) {
         frame = requestAnimationFrame(tick);
       } else {
-        // WORKAROUND: aim a little early; the frame waits for the next display refresh after the timer fires.
+        // WORKAROUND: requestAnimationFrame waits for the next display refresh after the timer fires, so it aims 8 ms early.
         timer = window.setTimeout(() => {
           timer = 0;
           frame = requestAnimationFrame(tick);
         }, Math.max(0, now + 1000 / idleFps - performance.now() - 8));
       }
     };
-    /**
-     * Brings the next frame forward. Waiting on the idle timer, the clock keeps running from the last frame so no time
-     * is lost; only a stopped loop restarts it.
-     */
     const wake = () => {
       if (frame || !visible) return;
       if (timer) window.clearTimeout(timer);
@@ -1177,19 +1093,14 @@ const art = cells
       timer = 0;
       frame = requestAnimationFrame(tick);
     };
-    /** Input anywhere else on the page only keeps the meadow awake; it doesn't change its pace. */
     const stir = () => {
       lastActivity = performance.now();
       if (!timer) wake();
     };
 
-    /**
-     * A quick swipe can cross a stem between two pointer events, and in so short a touch the soft hand barely moves what
-     * it does catch: every plant the path runs through picks up some of the hand's speed, less low on the stem.
-     */
     const brush = (from: number, to: number, row: number, speed: number) => {
-      const pace = clamp((Math.abs(speed) - brushSlow) / (brushFast - brushSlow), 0, 1);
-      const at = row - 0.5;
+      const pace = clamp((Math.abs(speed) - brushSlowColsPerS) / (brushFastColsPerS - brushSlowColsPerS), 0, 1);
+      const at = rowCentre(row);
       if (!pace || at > ground - 1) return;
       const start = wrap(from, cols);
       const end = start + to - from;
@@ -1199,15 +1110,15 @@ const art = cells
         const offset = bend(plant, ground - at);
         let overlap = 0;
         for (const shift of [-cols, 0, cols]) {
-          const left = reach[0] + offset - handRadius + shift;
-          const right = reach[1] + 1 + offset + handRadius + shift;
+          const left = reach[0] + offset - handRadiusCols + shift;
+          const right = reach[1] + 1 + offset + handRadiusCols + shift;
           overlap += Math.max(0, Math.min(Math.max(start, end), right) - Math.max(Math.min(start, end), left));
         }
         if (!overlap) continue;
         const s = Math.min(ground - at, plant.length);
         const share = flex(plant.length, s) / flex(plant.length, plant.length);
-        const change = (speed * share - plant.v) * (1 - Math.exp(-overlap / Math.abs(speed) / drag)) * pace;
-        const most = brushFlick * maxBend * plant.omega;
+        const change = (speed * share - plant.v) * (1 - Math.exp(-overlap / Math.abs(speed) / dragTimeS)) * pace;
+        const most = brushFlick * maxBendCols * plant.omega;
         const next = clamp(plant.v + change, -most, most);
         if (Math.sign(change) === Math.sign(speed) && Math.abs(next) > Math.abs(plant.v)) plant.v = next;
       }
@@ -1217,7 +1128,6 @@ const art = cells
     const place = (event: PointerEvent) => {
       const rect = box.getBoundingClientRect();
       const col = (event.clientX - rect.left) / metrics.advance;
-      // INVARIANT: the art repeats, so the hand acts on the matching column of the one painting.
       const elapsed = Math.max(8, event.timeStamp - last.time);
       const speed = last.time ? clamp(((col - last.col) / elapsed) * 1000, -120, 120) : 0;
       hand = { col: wrap(col, cols), x: col, row: (event.clientY - rect.top) / metrics.line, speed: hand ? 0.6 * speed + 0.4 * hand.speed : speed };
@@ -1253,7 +1163,6 @@ const art = cells
     });
     canvas.addEventListener("webglcontextrestored", () => setup());
 
-    // INVARIANT: it lives as long as its page; out of the document after a swap it would measure nothing, so it lets go.
     const life = new AbortController();
     const { signal } = life;
     for (const type of ["pointermove", "pointerdown", "scroll", "wheel", "keydown", "touchstart"] as const) {
@@ -1309,9 +1218,7 @@ const art = cells
     const load = ++latest;
     const host = document.body.querySelector("[data-garland]");
     if (!host) return approach?.disconnect();
-    // SOURCE: WebGL setup is the page's heaviest work, over a second where WebGL runs in software (Lighthouse).
     await near(host);
-    // INVARIANT: setup stalls the page transition on phones, so it waits that out unless in view.
     const inView = host.getBoundingClientRect().top < innerHeight;
     await Promise.all([document.fonts.ready, inView ? undefined : transitionEnd()]);
     if (load === latest) void bindGarland(() => load === latest);

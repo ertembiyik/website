@@ -1,8 +1,6 @@
-/** Client-router glue: which link morphs, how the morph runs, prefetching, and when heavy page setup may start. */
-
 const path = (location: URL | HTMLAnchorElement) => location.pathname.replace(/\/$/, "");
 
-// INVARIANT: names go to one link per navigation: the one used, else the one last used for that page, else its row.
+// INVARIANT: a view-transition-name may sit on one element only, or the transition is skipped; the index links an entry from several places.
 let used: { path: string; scope: string | undefined } | undefined;
 let leaving = "";
 
@@ -33,7 +31,7 @@ function keepLeavingPage() {
   const element = document.createElement("div");
   element.className = "page-leaving";
   element.inert = true;
-  // INVARIANT: its icon and title travel as snapshots; the copies left behind would show twice and clash by name.
+  // INVARIANT: the copies left behind must drop their names, or they clash with the snapshots that travel.
   for (const el of document.body.querySelectorAll<HTMLElement>("[data-morph], .morph, .squircle")) {
     if (!el.style.viewTransitionName) continue;
     el.style.viewTransitionName = "";
@@ -45,7 +43,6 @@ function keepLeavingPage() {
 }
 
 function crossFade({ element, scroll }: NonNullable<typeof leavingPage>) {
-  // INVARIANT: stays where it was on screen while the router scrolls the new page into place.
   element.style.top = `${scrollY - scroll}px`;
   element.addEventListener("animationend", () => element.remove(), { once: true });
   element.classList.add("is-fading");
@@ -61,7 +58,7 @@ function crossFade({ element, scroll }: NonNullable<typeof leavingPage>) {
 document.addEventListener("astro:after-swap", () => {
   if (leavingPage) crossFade(leavingPage);
   leavingPage = undefined;
-  // INVARIANT: after a swap icons are cached, and lazy loading would paint them frames late.
+  // INVARIANT: icons must decode before the view transition captures the new page, or they morph in late.
   for (const img of document.body.querySelectorAll<HTMLImageElement>(".squircle img")) {
     img.loading = "eager";
     img.decoding = "sync";
@@ -69,16 +66,14 @@ document.addEventListener("astro:after-swap", () => {
   nameOnly(linkTo(leaving));
 });
 
-// INVARIANT: the back link goes back in history (keeping the index's scroll) only when the reader came from the site.
-// SOURCE: the client router keeps its own position as history.state.index.
 document.addEventListener(
   "click",
   (event) => {
     const back = event.target instanceof Element ? event.target.closest("a[data-back]") : null;
     if (!back || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const state: unknown = history.state;
-    const index = typeof state === "object" && state !== null && "index" in state ? state.index : undefined;
-    if (typeof index !== "number" || index === 0) return;
+    const routerPosition = typeof state === "object" && state !== null && "index" in state ? state.index : undefined;
+    if (typeof routerPosition !== "number" || routerPosition === 0) return;
     event.preventDefault();
     history.back();
   },
@@ -130,7 +125,7 @@ function composite(transition: ViewTransition) {
   );
 }
 
-// INVARIANT: same request as the router's fetch(); <link rel="prefetch"> sends a navigation Accept, kept apart by Vary.
+// INVARIANT: prefetch with the router's own fetch(); <link rel="prefetch"> sends a navigation Accept, which `Vary: Accept` caches apart.
 const prefetched = new Set<string>();
 const visible = new IntersectionObserver((entries) => {
   for (const { isIntersecting, target } of entries) {
@@ -139,7 +134,7 @@ const visible = new IntersectionObserver((entries) => {
     const { pathname } = target;
     if (prefetched.has(pathname)) continue;
     prefetched.add(pathname);
-    // INVARIANT: read to the end, so the response is cached whole.
+    // INVARIANT: the body must be read to the end, or the HTTP cache doesn't keep the response.
     fetch(pathname, { priority: "low" })
       .then((response) => response.blob())
       .catch(() => prefetched.delete(pathname));

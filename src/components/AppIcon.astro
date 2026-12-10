@@ -16,9 +16,9 @@ interface Props {
 
 const { src, alt = "", size, transitionName, morph, loading = "lazy" } = Astro.props;
 
-// INVARIANT: always the 56/112/168px variants, so a row's icon is cached when its detail page morphs it larger.
+// INVARIANT: every size requests the same 56/112/168px files, or a detail page's morph starts from an icon not yet loaded.
 const intrinsic = Math.max(size, 56);
-// INVARIANT: eager icons decode synchronously, so they are painted before a view transition captures the page.
+// INVARIANT: eager icons decode synchronously, or the view transition captures the new page before they paint.
 const decoding = loading === "eager" ? "sync" : "async";
 ---
 

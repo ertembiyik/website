@@ -1,4 +1,3 @@
-// INVARIANT: only web-standard globals, so this type-checks against workerd's types and Bun's (tests) without a cast.
 import { prefersMarkdown } from "./accept";
 
 /** The one capability needed from the static-assets binding. */
@@ -19,15 +18,12 @@ function twinOf(requestUrl: string): string {
  */
 export async function negotiate(request: Request, assets: Assets): Promise<Response> {
   const isRead = request.method === "GET" || request.method === "HEAD";
-  // INVARIANT: a twin (…/index.md) is already Markdown; looking for its own twin would cost a 404 fetch first.
   const isTwin = new URL(request.url).pathname.endsWith(".md");
   if (!isRead || isTwin || !prefersMarkdown(request.headers.get("Accept"))) {
     return assets.fetch(request);
   }
 
-  // INVARIANT: the original request rides along, so conditional headers revalidate the twin itself.
   const twin = await assets.fetch(new Request(twinOf(request.url), request));
-  // INVARIANT: the twin goes back as the asset layer made it; public/_headers gives every .md its charset and Vary.
-  // INVARIANT: a 304 is the Markdown variant revalidating.
-  return twin.ok || twin.status === 304 ? twin : assets.fetch(request);
+  const revalidated = twin.status === 304;
+  return twin.ok || revalidated ? twin : assets.fetch(request);
 }

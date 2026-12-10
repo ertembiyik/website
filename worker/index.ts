@@ -1,5 +1,4 @@
-// Entry point. wrangler.jsonc routes only page paths here, and public/_headers sets
-// `Vary: Accept` on both variants; the negotiation itself lives in ./negotiate.
+// INVARIANT: public/_headers must set `Vary: Accept` on both variants, or a cache serves Markdown to browsers.
 import { negotiate } from "./negotiate";
 
 export default {

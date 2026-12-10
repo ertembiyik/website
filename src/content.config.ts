@@ -3,7 +3,7 @@ import type { SchemaContext } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 
-// Links render straight into href, so only web schemes are accepted.
+// SAFETY: links render straight into href, so only web schemes are accepted.
 const link = z.object({ label: z.string(), url: z.url({ protocol: /^https?$/ }) });
 
 const entry = ({ image }: SchemaContext) => ({

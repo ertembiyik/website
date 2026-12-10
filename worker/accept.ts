@@ -1,5 +1,4 @@
-// Proactive content negotiation for one question: does this client want Markdown rather than HTML?
-// Media ranges and weights follow RFC 9110 §12.5.1.
+// SOURCE: media ranges and weights follow RFC 9110 §12.5.1.
 
 const MARKDOWN = "text/markdown";
 
@@ -26,7 +25,6 @@ function parse(accept: string): Array<Range> {
       const [name = "", value = ""] = parameter.split("=");
       if (name.trim().toLowerCase() !== "q") continue;
       const weight = value.trim();
-      // A malformed weight makes the range unusable rather than silently maximal.
       quality = QVALUE.test(weight) ? Number(weight) : 0;
       break;
     }

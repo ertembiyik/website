@@ -5,7 +5,6 @@ import type { ConnectLink } from "../data/site";
 type Props = ConnectLink & { size: number };
 
 const { label, spoken = label, size, href, scale = 1 } = Astro.props;
-// Stroked glyphs (Heroicons) are drawn at a weight that matches the filled brand marks.
 const glyph = "glyph" in Astro.props ? { d: Astro.props.glyph, stroke: Astro.props.stroke === true } : undefined;
 const text = "text" in Astro.props ? Astro.props.text : undefined;
 const external = href.startsWith("http");

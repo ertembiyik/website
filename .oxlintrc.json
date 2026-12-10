@@ -23,6 +23,26 @@
       "rules": {
         "typescript/no-non-null-assertion": "off"
       }
+    },
+    {
+      // Baseline from the lint-config v0.2.0 bump: comments in these files predate lint-config/noise-comment. Drop a file once its comments are cleaned up.
+      "files": [
+        "astro.config.mjs",
+        "src/components/AppIcon.astro",
+        "src/components/AsciiGarland.astro",
+        "src/components/IconTile.astro",
+        "src/components/PhotoStack.astro",
+        "src/content.config.ts",
+        "src/layouts/Layout.astro",
+        "src/pages/index.astro",
+        "src/scripts/navigation.ts",
+        "worker/accept.ts",
+        "worker/index.ts",
+        "worker/negotiate.ts"
+      ],
+      "rules": {
+        "lint-config/noise-comment": "off"
+      }
     }
   ]
 }

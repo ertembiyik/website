@@ -6,7 +6,7 @@ links:
   - label: GitHub
     url: https://github.com/ertembiyik/xcslot
 icon: ../../assets/icons/xcslot.svg
-order: 1
+order: 2
 ---
 
 

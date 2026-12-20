@@ -7,8 +7,8 @@ links:
     url: https://openskatemap.app
   - label: GitHub
     url: https://github.com/OpenSkateMap
-  - label: TestFlight
-    url: https://testflight.apple.com/join/3pFyeYVS
+  - label: App Store
+    url: https://apps.apple.com/app/id6822363864
 icon: ../../assets/icons/openskatemap.png
 order: 3
 ---

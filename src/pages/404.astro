@@ -1,12 +1,52 @@
 ---
+import DandelionField from "../components/DandelionField.astro";
 import Layout from "../layouts/Layout.astro";
 ---
 
 <Layout title="Not found" notFound>
-  <main id="content" class="frame not-found">
-    <p class="label">404</p>
-    <h1>Nothing here</h1>
-    <p class="muted">The page moved, or the address is wrong</p>
-    <a class="back" href="/">← Back home</a>
+  <main id="content" class="lost">
+    <DandelionField />
+    <div class="frame not-found">
+      <p class="label status">404</p>
+      <h1>Nothing here</h1>
+      <a class="back" href="/">← Back home</a>
+    </div>
   </main>
 </Layout>
+
+<style>
+  .lost {
+    position: relative;
+    min-height: max(100dvh, 18rem);
+  }
+
+  .not-found {
+    position: relative;
+    pointer-events: none;
+  }
+
+  .not-found > * {
+    pointer-events: auto;
+  }
+
+  .back {
+    align-self: flex-start;
+  }
+
+  @media (max-height: 26rem) {
+    .not-found {
+      padding-block-start: 1.25rem;
+      gap: 0.25rem;
+    }
+  }
+
+  .status {
+    position: absolute;
+    transform: translateY(-100%);
+  }
+
+  /* Keep the text fallback until the canvas and its keyboard control are ready. */
+  .lost:has(:global([data-field] button:not([hidden]))) .status {
+    clip-path: inset(50%);
+  }
+</style>

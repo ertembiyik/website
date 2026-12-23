@@ -308,6 +308,8 @@ h3 {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+  /* Seven 2.75rem tiles stay on one row down to 360px phones. */
+  column-gap: clamp(0.125rem, (100% - 19.3rem) / 6, 0.5rem);
 }
 
 .tile {

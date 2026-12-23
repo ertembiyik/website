@@ -38,7 +38,7 @@ const sections = ({ work, projects, speaking }: Entries) =>
     "## Writing and talks",
     [...writing.map((post) => `- [${post.title}](${post.href}) (${post.year})`), ...speaking.map(entryLine)].join("\n"),
     "## Connect",
-    connect.map(({ label, href }) => `- ${label}: ${href.replace(/^mailto:/, "")}`).join("\n"),
+    connect.map(({ label, href }) => `- ${label}: ${href.startsWith("/") ? absolute(href) : href.replace(/^mailto:/, "")}`).join("\n"),
   ].join("\n\n");
 
 /** llms.txt: H1, blockquote summary, then link lists (https://llmstxt.org/). */

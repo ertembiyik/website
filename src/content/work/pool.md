@@ -22,7 +22,7 @@ I lead engineering for Pool at Random Access Memories
 
 Say you took a screenshot of a jacket a few months ago. All you remember is that it was green. Search for “green jacket” in Pool and you’ll see how much it costs and where to buy it
 
-General Catalyst backed us, and The Verge and TechCrunch covered the launch. We got to 75 million saved screenshots without spending a dollar on marketing
+[General Catalyst](https://www.generalcatalyst.com/) backed us, and [The Verge](https://www.theverge.com/tech/949465/pool-screenshots-app-disclosure-day-installer) and [TechCrunch](https://techcrunch.com/2026/06/11/pools-new-app-turns-your-screenshots-into-a-searchable-memory-bank/) covered the launch. We got to 75 million saved screenshots without spending a dollar on marketing
 
 ## Mini apps
 
@@ -44,8 +44,8 @@ I built the first version of our backend, set up push notifications and producti
 
 ## PoolKit and Pool CLI
 
-PoolKit lets other apps use the same search engine I built for Pool. It searches 50,000 photos in 0.11 seconds on an iPhone 17 Pro Max
+[PoolKit](https://github.com/ram-company/pool-kit) lets other apps use the same search engine I built for Pool. It searches 50,000 photos in 0.11 seconds on an iPhone 17 Pro Max
 
-I made Pool CLI so you or your coding agent can work with your Mac’s photo library from the terminal
+I made [Pool CLI](https://github.com/ram-company/pool-cli) so you or your coding agent can work with your Mac’s photo library from the terminal
 
 You can ask it to find photos of you in Tokyo, skip near-duplicates and show you the rest on a contact sheet. Pick the ones you like and have it make an album in Photos or export them as JPEGs

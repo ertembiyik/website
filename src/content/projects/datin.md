@@ -1,7 +1,7 @@
 ---
 title: datin
 year: "2026"
-summary: "Agent-native dating: a CLI your AI agent uses to find you a date"
+summary: A CLI your coding agent can use to find you a date
 links:
   - label: datinapp.com
     url: https://datinapp.com
@@ -11,9 +11,10 @@ icon: ../../assets/icons/datin.svg
 order: 5
 ---
 
+Dating with no app. Your own agent is the interface, and the [datin CLI](https://github.com/datinai/cli) is the client it calls
 
-Dating with no app. Your own agent (Claude Code, Codex, or another) is the interface, and the datin CLI is the client it calls
+You set up your account, approve your profile and go through potential matches right inside Claude Code, Codex or whatever agent you use
 
-Your agent asks before reading anything personal, and you approve your profile before it's uploaded
+We use a decision model to figure out if you’d want to meet someone and if they’d want to meet you too
 
-Technical: a Bun CLI with a generated API client, a Hono API on Cloudflare Workers, and Postgres with pgvector for matching
+When you match, you get each other’s contact details. There’s no chat in datin, so we never see your messages

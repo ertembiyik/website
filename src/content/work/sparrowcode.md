@@ -2,7 +2,7 @@
 title: Sparrowcode
 role: iOS engineer
 period: Feb 2022 – Jul 2022
-summary: Built a comprehensive Ethereum library in Swift
+summary: A Swift library for working with Ethereum smart contracts
 links:
   - label: sparrowcode.io
     url: https://sparrowcode.io
@@ -12,5 +12,6 @@ icon: ../../assets/icons/sparrowcode.png
 order: 5
 ---
 
+I built an open source Ethereum library in Swift. You could create a wallet, sign and send transactions, work with smart contracts, transfer tokens and check who owns an NFT
 
-Led the creation of a comprehensive Ethereum library in Swift: RLP encoding/decoding, value converters, key utilities, and support for smart contracts
+I also wrote the ABI encoder and decoder, RLP encoder and the test suite

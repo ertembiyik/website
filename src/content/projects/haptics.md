@@ -1,7 +1,7 @@
 ---
 title: Haptics
 year: "2024"
-summary: Real-time touch between friends, built on Metal and Core Animation. Now open source
+summary: Real-time touch between friends, with ripples and sketches
 links:
   - label: App Store
     url: https://apps.apple.com/us/app/haptics-send-love-to-friends/id6503260004
@@ -15,7 +15,10 @@ icon: ../../assets/icons/haptics.png
 order: 10
 ---
 
+When you tap your screen, your friend feels it and sees a ripple in the same spot on theirs
 
-Haptics is an iOS app for real-time communication through touch, drawings, and expressive feedback. It's open source now, and [Ilia](https://x.com/iamnalimov) and I wrote a deep dive on how it works for Spotted in Prod
+You can also draw together in real time. To keep it smooth, we cache long strokes as images with Core Graphics and only redraw the area around your fingertip. Before sending each stroke, we drop points that barely affect its shape
 
-Technical: a highly optimized Core Animation drawing engine, Metal-based visual effects, SpriteKit scenes, and a single-source-of-truth MVVM architecture
+We used Metal to make sketches dissolve into particles and SpriteKit to make it rain emoji
+
+[Ilia](https://iamnalimov.com/) and I built Haptics together. It’s now open source, and we wrote about it in the [Spotted in Prod article](https://www.spottedinprod.com/blog/haptics-goes-open-source)

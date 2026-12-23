@@ -6,15 +6,19 @@ import { z } from "astro/zod";
 // SAFETY: links render straight into href, so only web schemes are accepted.
 const link = z.object({ label: z.string(), url: z.url({ protocol: /^https?$/ }) });
 
-const entry = ({ image }: SchemaContext) => ({
+const listing = {
   title: z.string(),
   summary: z.string(),
+  order: z.number().int().positive(),
+};
+
+const entry = ({ image }: SchemaContext) => ({
+  ...listing,
   /** First link is the primary chip on the detail page. */
   links: z.array(link).min(1),
   icon: image(),
   /** App screenshots shown in iPhone frames, in order. */
   screens: z.array(image()).default([]),
-  order: z.number().int().positive(),
 });
 
 const work = defineCollection({
@@ -39,12 +43,12 @@ const projects = defineCollection({
 
 const speaking = defineCollection({
   loader: glob({ pattern: "**/*.md", base: "./src/content/speaking" }),
-  schema: (context) =>
-    z.object({
-      ...entry(context),
-      year: z.string(),
-      event: z.string(),
-    }),
+  schema: z.object({
+    ...listing,
+    year: z.string(),
+    event: z.string(),
+    url: link.shape.url,
+  }),
 });
 
 export const collections = { work, projects, speaking };

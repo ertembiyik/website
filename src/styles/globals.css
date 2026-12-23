@@ -333,7 +333,7 @@ h3 {
 
 .tile-name {
   position: absolute;
-  bottom: calc(100% - 2px);
+  bottom: calc(100% + 6px);
   left: 50%;
   padding: 0.2em 0.55em;
   font-family: var(--font-mono);
@@ -765,10 +765,6 @@ h3 {
   .row:hover .arrow {
     color: var(--text);
     transform: translate(1px, -1px);
-  }
-
-  .row:hover .arrow-internal {
-    transform: translateX(2px);
   }
 
   .pill:hover {

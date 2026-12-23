@@ -24,9 +24,6 @@
 /projects/*
   Vary: Accept
   Cache-Control: public, max-age=300
-/speaking/*
-  Vary: Accept
-  Cache-Control: public, max-age=300
 
 # Assets serve .txt and .md without a charset, and both carry em dashes and arrows.
 /llms.txt

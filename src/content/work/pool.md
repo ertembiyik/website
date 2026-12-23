@@ -2,7 +2,7 @@
 title: Pool
 role: Founding engineer
 period: Feb 2026 – now
-summary: AI screenshot app with 75M+ saved screenshots. I lead iOS and everything behind it
+summary: AI app with 75M+ saved screenshots. I lead engineering
 links:
   - label: pool.day
     url: https://pool.day
@@ -18,26 +18,34 @@ icon: ../../assets/icons/pool.png
 order: 1
 ---
 
+I lead engineering for Pool at Random Access Memories
 
-Founding engineer at Pool, an AI app that lets you save anything with a screenshot. It's made by Random Access Memories and backed by General Catalyst, and The Verge and TechCrunch covered the launch. Pool has grown to 75M+ saved screenshots with $0 on marketing, and week-1 retention doubled from 19% to 38%
+Say you took a screenshot of a jacket a few months ago. All you remember is that it was green. Search for “green jacket” in Pool and you’ll see how much it costs and where to buy it
 
-I lead iOS and everything behind it now: the backend, PoolKit and the CLI. I own the app end to end, from architecture to the small details that make it feel native
+[General Catalyst](https://www.generalcatalyst.com/) backed us, and [The Verge](https://www.theverge.com/tech/949465/pool-screenshots-app-disclosure-day-installer) and [TechCrunch](https://techcrunch.com/2026/06/11/pools-new-app-turns-your-screenshots-into-a-searchable-memory-bank/) covered the launch. We got to 75 million saved screenshots without spending a dollar on marketing
 
-## iOS
+## Mini apps
 
-- Re-architected the app into 71 Tuist modules
-- Own App Store releases end to end
-- On-device semantic image search with SigLIP 2 on Core ML, and a local-first sync engine from Convex to SQLite
-- The water-glass material that now defines Pool's look, built in Core Animation instead of full-screen GPU shaders so it stays smooth on every iOS version we support
-- Cut Home scroll hitches by 81% and hitch time by 73%, and fixed hangs caused by 0.7 to 1 GB of memory pressure
-- Server-driven pools: mini apps that render your saved screenshots as an iPod-style player, a places map, and more
+The places you screenshot show up on an interactive map. For music, we built a little iPod-style player. You can run your thumb around the click wheel to flip through the album covers
 
-## SDK and CLI
+We laid out the articles you save like a newspaper. There’s also a bookshelf, a calendar and a cookbook. If a recipe says to bake something for 20 minutes, you can start the timer right there
 
-- Built PoolKit, our photo search as a Swift package other apps can use. It searches 50,000 photos in 0.11 s, right on the phone
-- Built Pool CLI so you, or your coding agent, can search your Mac's photos from the terminal
+## iOS / Infrastructure
 
-## Backend
+I moved the main screens from SwiftUI to UIKit and rearchitected the app so we can build and test each feature independently. The modules talk to each other through shared interfaces
 
-- Infrastructure on Cloudflare and Convex
-- Self-hosted push notifications and Pool's first production alerting
+Tap a screenshot and you can swipe it back into place before it’s even finished opening. I built those zoom transitions and our famous water glass effect
+
+Scrolling fast used to leave you staring at a bunch of gray boxes. I rewrote the home feed to fix that. You can also drag screenshots straight into the Dynamic Island to delete them
+
+Pool keeps a copy of your data on your phone so you can search offline. The sync engine I built resolves conflicts when you reconnect
+
+I built the first version of our backend, set up push notifications and production alerts, and handle App Store releases
+
+## PoolKit and Pool CLI
+
+[PoolKit](https://github.com/ram-company/pool-kit) lets other apps use the same search engine I built for Pool. It searches 50,000 photos in 0.11 seconds on an iPhone 17 Pro Max
+
+I made [Pool CLI](https://github.com/ram-company/pool-cli) so you or your coding agent can work with your Mac’s photo library from the terminal
+
+You can ask it to find photos of you in Tokyo, skip near-duplicates and show you the rest on a contact sheet. Pick the ones you like and have it make an album in Photos or export them as JPEGs

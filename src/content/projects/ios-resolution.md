@@ -1,13 +1,14 @@
 ---
 title: iOS Resolution
 year: "2026"
-summary: Every Apple display spec, one Raycast command away
+summary: Look up Apple screen sizes and resolutions in Raycast
 links:
   - label: Raycast Store
     url: https://www.raycast.com/ertem_biyik/ios-resolution
+  - label: GitHub
+    url: https://github.com/raycast/extensions/tree/main/extensions/ios-resolution
 icon: ../../assets/icons/ios-resolution.png
 order: 8
 ---
 
-
-Raycast extension to browse and search display specifications for every iOS, iPadOS, watchOS, and macOS device. Includes logical/physical resolution, PPI, scale factors, screen diagonal, and aspect ratios
+This Raycast extension lets you look up an Apple device’s screen size in points and pixels, along with its scale factor and pixel density

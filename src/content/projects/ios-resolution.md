@@ -1,7 +1,7 @@
 ---
 title: iOS Resolution
 year: "2026"
-summary: Every Apple display spec, one Raycast command away
+summary: Look up Apple screen sizes and resolutions in Raycast
 links:
   - label: Raycast Store
     url: https://www.raycast.com/ertem_biyik/ios-resolution

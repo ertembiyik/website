@@ -1,7 +1,7 @@
 ---
 title: Reality
 year: 2023 – 2024
-summary: A persistent AR layer over the real world, anchored with geospatial tech
+summary: Anchor a photo to a real place with geospatial AR
 links:
   - label: App Store
     url: https://apps.apple.com/us/app/reality-build-your-world/id6474273304

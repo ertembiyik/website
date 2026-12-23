@@ -1,7 +1,7 @@
 ---
 title: Punto
 year: "2025"
-summary: Fixes text typed in the wrong keyboard layout, Latin ↔ Cyrillic. I rebuilt its layout switcher
+summary: Switch text between Latin and Cyrillic without retyping it
 links:
   - label: Raycast Store
     url: https://www.raycast.com/red.avtovo/punto

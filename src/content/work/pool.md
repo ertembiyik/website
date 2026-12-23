@@ -2,7 +2,7 @@
 title: Pool
 role: Founding engineer
 period: Feb 2026 – now
-summary: AI screenshot app with 75M+ saved screenshots. I lead iOS and everything behind it
+summary: AI app with 75M+ saved screenshots. I lead engineering
 links:
   - label: pool.day
     url: https://pool.day

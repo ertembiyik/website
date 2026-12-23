@@ -1,7 +1,7 @@
 ---
 title: datin
 year: "2026"
-summary: "Agent-native dating: a CLI your AI agent uses to find you a date"
+summary: A CLI your coding agent can use to find you a date
 links:
   - label: datinapp.com
     url: https://datinapp.com

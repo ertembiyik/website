@@ -1,7 +1,7 @@
 export const profile = {
   name: "Ertem Biyik",
   handle: "ertem",
-  description: "Founding engineer at Pool. I build iOS apps, poke at what's underneath them, and skate",
+  description: "I lead engineering at Pool. I build iOS apps, poke around in UIKit, and skate",
   email: "hi@ertembiyik.com",
 } as const;
 
@@ -14,14 +14,14 @@ export const current = { work: "pool" } as const;
  */
 export const intro: ReadonlyArray<ReadonlyArray<string | { readonly work: string }>> = [
   [
-    "Hi, I’m Ertem. I make apps for Apple platforms. Sometimes poke at what’s underneath them. In my free time I build consumer + AI side projects with friends, skate, play tennis, and nerd out on X",
+    "Hi, I’m Ertem. I make apps for Apple platforms and sometimes poke around in UIKit to see how it works. In my free time I build consumer apps and AI tools with friends, skate, play tennis, and nerd out on X",
   ],
   [
-    "Now founding engineer at ",
+    "I lead engineering at ",
     current,
-    ", the fastest way to save anything with a screenshot. Before that, three years at ",
+    ". We’re building the fastest way to save anything with a screenshot. Before that I spent three years working on ",
     { work: "vk" },
-    " shipping a superapp to 100M+ people",
+    " for iOS",
   ],
 ];
 

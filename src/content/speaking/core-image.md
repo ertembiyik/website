@@ -1,8 +1,8 @@
 ---
-title: CoreImage
+title: Core Image
 year: "2024"
 event: "Coffee&Code × VKontakte TechBrew #4"
-summary: From CPU-bound Accelerate filters to a single-pass CoreImage and Metal pipeline
+summary: How we got VK’s image filters down to one render pass
 links:
   - label: YouTube
     url: https://www.youtube.com/watch?v=WytO_dmqr7s

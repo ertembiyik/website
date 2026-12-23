@@ -1,7 +1,7 @@
 ---
 title: xcslot
 year: "2026"
-summary: Warm Xcode build slots for parallel coding agents
+summary: Reuse Xcode builds across Git worktrees
 links:
   - label: GitHub
     url: https://github.com/ertembiyik/xcslot

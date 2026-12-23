@@ -1,7 +1,7 @@
 ---
 title: Haptics
 year: "2024"
-summary: Real-time touch between friends, built on Metal and Core Animation. Now open source
+summary: Real-time touch between friends, with ripples and sketches
 links:
   - label: App Store
     url: https://apps.apple.com/us/app/haptics-send-love-to-friends/id6503260004

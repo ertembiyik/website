@@ -2,7 +2,7 @@
 title: Sparrowcode
 role: iOS engineer
 period: Feb 2022 – Jul 2022
-summary: Built a comprehensive Ethereum library in Swift
+summary: A Swift library for working with Ethereum smart contracts
 links:
   - label: sparrowcode.io
     url: https://sparrowcode.io

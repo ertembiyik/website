@@ -2,7 +2,7 @@
 title: ITMO University
 role: iOS lecturer
 period: Sep 2023 – Jan 2024
-summary: Taught iOS development to the most-winning ICPC students
+summary: Taught iOS at the university with the most ICPC titles
 icon: ../../assets/icons/itmo.png
 order: 4
 links:

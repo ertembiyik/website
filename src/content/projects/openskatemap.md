@@ -5,17 +5,22 @@ summary: A map of skate spots checked by local skaters
 links:
   - label: openskatemap.app
     url: https://openskatemap.app
-  - label: GitHub
-    url: https://github.com/OpenSkateMap
   - label: App Store
     url: https://apps.apple.com/app/id6822363864
+  - label: GitHub
+    url: https://github.com/OpenSkateMap
 icon: ../../assets/icons/openskatemap.png
 order: 3
 ---
 
+Whenever I went to a new city, I wanted to know where the locals skated. Google mostly showed me skateparks. Street spots were hard to find unless I knew someone there
 
-An iOS app for finding skate spots: street spots, plazas, parks and DIYs. Skaters add the spots they know, with photos, obstacles and how rough the ground is, and someone who skates that city checks each one before it goes on the map
+Some of the apps I tried hadn’t been updated in years. Others cost money or were a pain to use
 
-Collections for trips: private, shared with friends, or public with a link. Adding a spot works offline, and the app speaks 15 languages. The app and its backend are open source
+So I built OpenSkateMap, a free iPhone app. You can find spots with ledges, rails or gaps and share a collection with friends when you’re planning a trip. A local skater checks every spot before it goes on the map
 
-Technical: a local-first UIKit app (SQLite with a sync engine and an outbox, PinLayout, Tuist modules) on a Hono API on Cloudflare Workers, with Postgres and PostGIS, photos in R2 and share cards drawn by Cloudflare Images
+Tap a spot on the map and the app can suggest photos you took there. It finds them on your iPhone, so you don’t have to scroll through your camera roll
+
+I built the app in UIKit with a local first sync engine. The map loads spots straight from your phone while changes sync in the background
+
+Both the [iOS app](https://github.com/OpenSkateMap/ios) and the [backend](https://github.com/OpenSkateMap/cloud) are open source

@@ -3,10 +3,10 @@ title: WordCache
 year: "2026"
 summary: Free, open-source vocabulary app for every Apple device
 links:
-  - label: App Store
-    url: https://apps.apple.com/app/id6845969538
   - label: wordcache.app
     url: https://wordcache.app
+  - label: App Store
+    url: https://apps.apple.com/app/id6845969538
   - label: GitHub
     url: https://github.com/ertembiyik/WordCache
 icon: ../../assets/icons/wordcache.png

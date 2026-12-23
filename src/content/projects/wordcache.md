@@ -1,7 +1,7 @@
 ---
 title: WordCache
 year: "2026"
-summary: Free, open-source vocabulary app for every Apple device
+summary: Free, open source vocabulary app for every Apple device
 links:
   - label: wordcache.app
     url: https://wordcache.app

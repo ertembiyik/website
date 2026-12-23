@@ -3,6 +3,7 @@ import type { CollectionEntry, CollectionKey } from "astro:content";
 import { intro } from "./site";
 
 export type Entry = CollectionEntry<CollectionKey>;
+export type DetailEntry = CollectionEntry<"work" | "projects">;
 
 const byOrder = (a: Entry, b: Entry) => a.data.order - b.data.order;
 
@@ -20,14 +21,14 @@ export type Entries = Awaited<ReturnType<typeof loadEntries>>;
 
 /** Static paths for the shared `/<category>/<slug>/` routes. */
 export async function entryPaths() {
-  const { work, projects, speaking } = await loadEntries();
-  return [...work, ...projects, ...speaking].map((entry) => ({
+  const { work, projects } = await loadEntries();
+  return [...work, ...projects].map((entry) => ({
     params: { category: entry.collection, slug: entry.id },
     props: { entry },
   }));
 }
 
-export const entryUrl = (entry: Entry) => `/${entry.collection}/${entry.id}/`;
+export const entryUrl = (entry: DetailEntry) => `/${entry.collection}/${entry.id}/`;
 
 /** When it happened: the period, the event and year, or the year. */
 export function when(entry: Entry) {

@@ -1,5 +1,5 @@
 import { entryUrl, metaLine, when } from "./entries";
-import type { Entries, Entry } from "./entries";
+import type { DetailEntry, Entries, Entry } from "./entries";
 import { connect, profile, writing } from "./site";
 
 /** Markdown twins of the HTML pages, for agents: /llms.txt, /index.md, and /<category>/<slug>/index.md. */
@@ -8,8 +8,11 @@ const absolute = (path: string) => new URL(path, import.meta.env.SITE).href;
 
 const heading = (entry: Entry) => (entry.collection === "work" ? `${entry.data.role} at ${entry.data.title}` : entry.data.title);
 
+const markdownUrl = (entry: Entry) =>
+  entry.collection === "speaking" ? entry.data.url : absolute(`${entryUrl(entry)}index.md`);
+
 const entryLine = (entry: Entry) =>
-  `- [${heading(entry)}](${absolute(`${entryUrl(entry)}index.md`)}): ${entry.data.summary} (${when(entry)})`;
+  `- [${heading(entry)}](${markdownUrl(entry)}): ${entry.data.summary} (${when(entry)})`;
 
 /** The intro with its work entries resolved, as from `introParagraphs()`. */
 export type Intro = ReadonlyArray<ReadonlyArray<string | Entry>>;
@@ -18,7 +21,7 @@ const introMarkdown = (intro: Intro) =>
   intro
     .map((paragraph) =>
       paragraph
-        .map((part) => (typeof part === "string" ? part : `[${part.data.title}](${absolute(`${entryUrl(part)}index.md`)})`))
+        .map((part) => (typeof part === "string" ? part : `[${part.data.title}](${markdownUrl(part)})`))
         .join(""),
     )
     .join("\n\n");
@@ -50,7 +53,7 @@ export const llmsTxt = (entries: Entries) =>
 export const homeMarkdown = (entries: Entries, intro: Intro) =>
   markdownDocument([`# ${profile.name}`, introMarkdown(intro), sections(entries)]);
 
-export const entryMarkdown = (entry: Entry) =>
+export const entryMarkdown = (entry: DetailEntry) =>
   markdownDocument([
     `# ${entry.data.title}`,
     metaLine(entry),

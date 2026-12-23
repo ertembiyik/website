@@ -20,7 +20,7 @@ const [{ work, projects, speaking }, intro, job] = await Promise.all([
 
 const notes = [
   ...writing.map(({ title, year, href }) => ({ title, year, href, talk: false })),
-  ...speaking.map((talk) => ({ title: talk.data.title, year: talk.data.year, href: entryUrl(talk), talk: true })),
+  ...speaking.map(({ data }) => ({ title: data.title, year: data.year, href: data.url, talk: true })),
 ].sort((a, b) => b.year.localeCompare(a.year));
 
 const person = {
@@ -113,19 +113,12 @@ const person = {
         {
           notes.map((note) => (
             <li>
-              <a
-                class="row row-note"
-                href={note.href}
-                target={note.talk ? undefined : "_blank"}
-                rel={note.talk ? undefined : "noopener"}
-              >
+              <a class="row row-note" href={note.href} target="_blank" rel="noopener">
                 <span class="row-title">{note.title}</span>
                 <span class="row-end">
                   {note.talk && <span class="tag">talk</span>}
                   <span class="row-date">{note.year}</span>
-                  <span class:list={["arrow", { "arrow-internal": note.talk }]} aria-hidden="true">
-                    {note.talk ? "→" : "↗"}
-                  </span>
+                  <span class="arrow" aria-hidden="true">↗</span>
                 </span>
               </a>
             </li>

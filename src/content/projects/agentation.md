@@ -13,9 +13,6 @@ icon: ../../assets/icons/agentation.svg
 order: 6
 ---
 
+Swift Agentation is a swift-package that lets you tap a UIKit or SwiftUI view and leave a note for your coding agent. It works on your iPhone and in the simulator
 
-An iOS library that lets developers give visual context from their apps to AI coding agents. Tap UI elements, annotate them with notes, and export structured data that tells the agent exactly which components you mean
-
-Floating toolbar for interactive element selection and annotation. Supports both SwiftUI and UIKit through the `.agentationTag()` modifier
-
-Two data source strategies: accessibility tree and view hierarchy traversal. Multiple output formats (Markdown and JSON)
+You can paste all your notes into your agent at once. Each note includes the view’s type, frame and path in the hierarchy, so you don’t have to explain which button you mean

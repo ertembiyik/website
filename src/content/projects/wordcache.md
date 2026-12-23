@@ -13,11 +13,12 @@ icon: ../../assets/icons/wordcache.png
 order: 1
 ---
 
+I’d come across a word and remember looking it up before. I just couldn’t remember what it meant
 
-You look a word up, and a minute later it's gone. WordCache turns that lookup into a card you see again right before you'd forget it
+So I built WordCache. Type a word or say it out loud and the app translates it on your device and saves it as a flashcard. [FSRS](https://github.com/open-spaced-repetition/swift-fsrs) figures out when to show it to you again
 
-Type a word or say it, and it's translated on device and saved as a card. Short swipe sessions are scheduled with [FSRS](https://github.com/open-spaced-repetition/swift-fsrs). It works offline with no account and no analytics, syncs through your own iCloud, and runs on iPhone, iPad, Mac and Apple Watch in 15 languages
+You can share word packs with friends or pick from 150 in the app. There’s even one for asking the barber for “just a trim”
 
-On a Mac, an optional local MCP server lets agents like Claude Code add words, look them up and record reviews
+On the Mac, I added a local [MCP server](https://github.com/ertembiyik/WordCache#mcp-server-mac) so you can ask Claude Code to quiz you on today’s words
 
-Technical: SwiftUI, Apple's Translation and Speech frameworks, and Point-Free's [sqlite-data](https://github.com/pointfreeco/sqlite-data) with CloudKit sync, in Tuist modules
+WordCache is free and open source. It works offline on iPhone, iPad, Mac and Apple Watch and syncs through iCloud

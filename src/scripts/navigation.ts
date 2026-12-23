@@ -151,7 +151,7 @@ const saveData = () =>
 document.addEventListener("astro:page-load", () => {
   visible.disconnect();
   if (saveData() || !navigator.onLine) return;
-  for (const link of document.body.querySelectorAll<HTMLAnchorElement>("a[href^='/']")) {
+  for (const link of document.body.querySelectorAll<HTMLAnchorElement>("a[href^='/']:not([target])")) {
     if (link.pathname !== location.pathname) visible.observe(link);
   }
 });

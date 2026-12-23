@@ -7,14 +7,14 @@ type Props = ConnectLink & { size: number };
 const { label, spoken = label, size, href, scale = 1 } = Astro.props;
 const glyph = "glyph" in Astro.props ? { d: Astro.props.glyph, stroke: Astro.props.stroke === true } : undefined;
 const text = "text" in Astro.props ? Astro.props.text : undefined;
-const external = href.startsWith("http");
+const newTab = !href.startsWith("mailto:");
 ---
 
 <a
   class="tile"
   href={href}
-  target={external ? "_blank" : undefined}
-  rel={external ? "noopener" : undefined}
+  target={newTab ? "_blank" : undefined}
+  rel={newTab ? "noopener" : undefined}
   aria-label={spoken}
   title={label}
 >

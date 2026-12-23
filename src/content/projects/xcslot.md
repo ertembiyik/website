@@ -5,11 +5,18 @@ summary: Reuse Xcode builds across Git worktrees
 links:
   - label: GitHub
     url: https://github.com/ertembiyik/xcslot
+  - label: Homebrew tap
+    url: https://github.com/ertembiyik/homebrew-tap#homebrew-tap
 icon: ../../assets/icons/xcslot.svg
 order: 2
 ---
 
+xcslot lets you reuse Xcode builds across Git worktrees
 
-Every agent gets its own git worktree, and the first build in a new worktree starts from scratch, because Xcode only reuses build data at the same path
+Create a worktree for each coding agent as usual. Just put `xcslot` in front of your `xcodebuild` command and keep the same arguments
 
-APFS has a neat feature you can use here: [clones](https://developer.apple.com/documentation/foundation/about-apple-file-system#Clones-Reduce-the-Cost-of-Copying), copies that are instant and take no extra disk. So I built xcslot: it keeps a few build slots at fixed paths and clones each worktree's changes into a free one. Xcode sees the same paths and builds incrementally, so the first build in a new worktree is about 22x faster. On [IceCubesApp](https://github.com/Dimillian/IceCubesApp) it goes from 85 s to 3.9 s
+xcslot uses [APFS clones](https://developer.apple.com/documentation/foundation/about-apple-file-system#Clones-Reduce-the-Cost-of-Copying) to copy changes into a free build slot. The paths stay the same, so Xcode can reuse the previous build
+
+On [IceCubesApp](https://github.com/Dimillian/IceCubesApp), a warm slot cut the first build in a new worktree [from 85 s to 3.9 s](https://github.com/ertembiyik/xcslot/blob/main/docs/benchmarks.md), about 22× faster
+
+Teams at TON and Pure have since adopted xcslot

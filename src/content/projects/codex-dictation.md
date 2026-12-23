@@ -5,9 +5,10 @@ summary: Your Codex dictation history, searchable from Raycast
 links:
   - label: Raycast Store
     url: https://www.raycast.com/ertem_biyik/codex-dictation
+  - label: GitHub
+    url: https://github.com/raycast/extensions/tree/main/extensions/codex-dictation
 icon: ../../assets/icons/codex-dictation.png
 order: 7
 ---
 
-
-Raycast extension to browse, preview, search, and copy everything you've dictated in Codex. History updates live while the command is open, and a second command opens Codex settings to set dictation hotkeys
+This Raycast extension lets you search and copy your Codex transcriptions

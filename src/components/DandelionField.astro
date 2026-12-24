@@ -3,7 +3,7 @@
  * The 404 page's Easter egg: the number grows out of the ground as three plants of dandelion fluff, drawn in
  * characters like the footer garland. The pointer or a finger is the wind. A slow pass bends the plants, a fast one
  * tears the fluff off, a tap blows a puff, and seeds in the air can be pushed around again. Where a seed lands a
- * flower grows, and once the air is calm the number grows back.
+ * flower grows, in rows that fill from the back and then in side blooms, and once the air is calm the number grows back.
  */
 ---
 
@@ -62,6 +62,8 @@
   type SeedState =
     | { kind: "attached" }
     | { kind: "flying"; vx: number; vy: number; age: number }
+    /** On the ground, fading into the grass. */
+    | { kind: "landed"; age: number }
     /** Off its plant, growing back after `wait` calm seconds. */
     | { kind: "gone"; wait: number };
   type Seed = Point & {
@@ -91,9 +93,17 @@
     /** The bare stalks under the fluff, showing as it goes. */
     stalks: Array<{ side: number; above: number; sprite: Sprite; core: boolean }>;
   };
+  type Head = Array<{ side: number; above: number; sprite: Sprite }>;
+  type Shoot = { side: -1 | 1; /** Where it leaves the stem, as a share of its length. */ share: number; head: Head; grown: number };
   type Flower = Plant & {
-    head: Array<{ side: number; above: number; sprite: Sprite }>;
-    leaves: Array<{ side: number; above: number; sprite: Sprite }>;
+    /** 0 is the back row; each one after it stands a line nearer and shorter. */
+    row: number;
+    /** Its height between the shortest and the tallest that fit under the number, 0 to 1. */
+    stature: number;
+    colours: (typeof petals)[number];
+    head: Head;
+    leaves: Array<{ side: -1 | 1; share: number; sprite: Sprite }>;
+    shoots: Array<Shoot>;
     grown: number;
   };
   type Blade = Point & { sprite: Sprite; alpha: number; give: number };
@@ -114,6 +124,16 @@
   const calmS = 3.2;
   const restAfterMs = 8000;
   const idleFps = 24;
+  const settleS = 0.9;
+  const rowScales = [1, 0.75, 0.55] as const;
+  const flowerGap = 5;
+  const maxFlowers = 140;
+  const maxShoots = 2;
+  /** The share of seeds that take once the back row is full, so the garden thickens over many gusts, not in one. */
+  const frontRowChance = 0.1;
+  const shootChance = 0.05;
+  /** Free places are looked for around where the seed fell, nearest first. */
+  const nudges = [0, 1, -1, 2, -2, 3, -3, 4, -4] as const;
 
   const fluff = ["oklch(0.97 0.012 95)", "oklch(0.86 0.02 95)", "oklch(0.74 0.025 100)"] as const;
   const stalk = "oklch(0.6 0.11 138)";
@@ -133,6 +153,11 @@
     [" *** ", "**@**", " *** "],
     ["\\*|*/", " \\%/ "],
     [".o.", "o@o", "'o'"],
+  ] as const;
+  const smallBlooms = [
+    ["\\|/", "-@-"],
+    [".*.", "*@*"],
+    [".o.", "'@'"],
   ] as const;
 
   const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
@@ -318,31 +343,77 @@
     const wind = (x: number, t: number) =>
       lively * (0.3 + 0.6 * Math.sin(t * 0.8 - x * 0.025) + 0.35 * Math.sin(t * 1.9 - x * 0.06 + 1.7));
 
-    const sow = (x: number) => {
-      const edge = width / unit / 2 - 5;
-      if (Math.abs(x) > edge) return;
-      const place = Math.round(x);
-      if (flowers.some((flower) => Math.abs(flower.x - place) < 5) || digits.some((digit) => Math.abs(digit.x - place) < 3)) return;
-      const [petal, eye] = pick(petals, petals[0]);
-      const rows = pick(blooms, blooms[0]);
-      const length = between(7, clamp(dandelion.length * 0.65, 10, 24));
-      const head = rows.flatMap((row, r) =>
+    const flowerLength = ({ row, stature }: Pick<Flower, "row" | "stature">) => {
+      const tallest = clamp(dandelion.length * 0.65, 8, 24);
+      return (7 + (tallest - 7) * stature) * (rowScales[row] ?? 1);
+    };
+    const headOf = (rows: ReadonlyArray<string>, [petal, eye]: Flower["colours"]): Head =>
+      rows.flatMap((row, r) =>
         Array.from(row).flatMap((char, c) =>
           char === " "
             ? []
             : [{ side: c - (row.length - 1) / 2, above: ((rows.length - 1) / 2 - r) * line, sprite: sprite(char, "@%".includes(char) ? eye : petal) }],
         ),
       );
-      const leaves = [-1, 1]
+    const placeNear = (x: number) => {
+      const edge = width / unit / 2 - 5;
+      for (const row of rowScales.keys()) {
+        for (const nudge of nudges) {
+          const place = Math.round(x) + nudge;
+          if (Math.abs(place) > edge) continue;
+          if (row === 0 && digits.some((digit) => Math.abs(digit.x - place) < 3)) continue;
+          if (flowers.some((flower) => flower.row === row && Math.abs(flower.x - place) < flowerGap)) continue;
+          return { x: place, row };
+        }
+      }
+      return undefined;
+    };
+    const plant = (x: number, row: number) => {
+      const stature = Math.random();
+      const colours = pick(petals, petals[0]);
+      const leaves = ([-1, 1] as const)
         .filter(() => Math.random() < 0.8)
-        .map((side) => ({ side, above: length * between(0.2, 0.55), sprite: sprite(side < 0 ? "\\" : "/", stalk) }));
-      flowers.push({ ...plantAt(place, length), omega: between(5, 7), head, leaves, grown: 0 });
+        .map((side) => ({ side, share: between(0.2, 0.55), sprite: sprite(side < 0 ? "\\" : "/", stalk) }));
+      const flower: Flower = {
+        ...plantAt(x, flowerLength({ row, stature })),
+        omega: between(5, 7),
+        row,
+        stature,
+        colours,
+        head: headOf(pick(blooms, blooms[0]), colours),
+        leaves,
+        shoots: [],
+        grown: 0,
+      };
+      // INVARIANT: flowers stay sorted back row first, which is the order they are drawn in.
+      const nearer = flowers.findIndex((other) => other.row > row);
+      flowers.splice(nearer < 0 ? flowers.length : nearer, 0, flower);
+    };
+    const branch = (x: number) => {
+      const near = flowers.filter(
+        (flower) => Math.abs(flower.x - x) < 8 && flower.grown === 1 && flower.shoots.length < maxShoots,
+      );
+      const flower = pick(near, undefined);
+      if (!flower) return;
+      const [first] = flower.shoots;
+      const side = first ? (first.side < 0 ? 1 : -1) : Math.random() < 0.5 ? -1 : 1;
+      const head = headOf(pick(smallBlooms, smallBlooms[0]), flower.colours);
+      flower.shoots.push({ side, share: between(0.25, 0.6), head, grown: 0 });
+    };
+    /** `luck` scales the chances for callers that sow only a few of their seeds. */
+    const sow = (x: number, luck = 1) => {
+      const place = flowers.length < maxFlowers ? placeNear(x) : undefined;
+      if (!place) {
+        if (Math.random() < shootChance * luck) branch(x);
+      } else if (place.row === 0 || Math.random() < frontRowChance * luck) {
+        plant(place.x, place.row);
+      }
     };
 
     const release = (seed: Seed, vx: number, vy: number) => {
       if (reduceMotion.matches) {
         seed.state = { kind: "gone", wait: seed.turn };
-        if (Math.random() < 0.12) sow(between(-0.5, 0.5) * (width / unit));
+        if (Math.random() < 0.12) sow(between(-0.5, 0.5) * (width / unit), 4);
         return;
       }
       seed.grown = 0;
@@ -354,17 +425,28 @@
       if (state.kind === "flying") {
         state.age += h;
         const lift = 17 * Math.exp(-state.age / 1.5);
-        const towardX = wind(seed.x, t) * 7 + 4 * Math.sin(t * 1.3 + seed.phase + seed.y * 0.08);
+        const half = width / unit / 2;
+        const outside = Math.sign(seed.x) * Math.max(0, Math.abs(seed.x) - half + 6);
+        const towardX = wind(seed.x, t) * 7 + 4 * Math.sin(t * 1.3 + seed.phase + seed.y * 0.08) - outside * 1.5;
         const towardY = seed.fall - lift + 3 * Math.sin(t * 1.7 + seed.phase * 2);
         const ease = 1 - Math.exp(-fluffDrag * h);
         state.vx += (towardX - state.vx) * ease;
         state.vy += (towardY - state.vy) * ease;
         seed.x += state.vx * h;
         seed.y += state.vy * h;
-        if (seed.y > -0.6 || Math.abs(seed.x) > width / unit / 2 + 4) {
-          if (seed.y > -0.6) sow(seed.x);
+        if (seed.y > -0.6) {
+          seed.y = -0.6;
+          seed.state = { kind: "landed", age: 0 };
+          sow(seed.x);
+        } else if (Math.abs(seed.x) > half + 40) {
           seed.state = { kind: "gone", wait: seed.turn };
         }
+        return;
+      }
+
+      if (state.kind === "landed") {
+        state.age += h;
+        if (state.age >= settleS) seed.state = { kind: "gone", wait: seed.turn };
         return;
       }
 
@@ -400,7 +482,7 @@
       const before = puff.radius;
       puff.radius = reduceMotion.matches ? Infinity : before + puffSpeed * h;
       for (const seed of allSeeds) {
-        if (seed.state.kind === "gone") continue;
+        if (seed.state.kind === "gone" || seed.state.kind === "landed") continue;
         const [dx, dy] = [seed.x - puff.x, seed.y - puff.y];
         const distance = Math.hypot(dx, dy);
         if (distance < before || distance >= puff.radius) continue;
@@ -413,6 +495,7 @@
           seed.state.vy += vy;
         } else if (force > 0.32 + 0.4 * seed.grip) {
           release(seed, vx, vy);
+          calm = 0;
         } else if (!reduceMotion.matches) {
           seed.offsetVx += vx * 0.6;
           seed.offsetVy += vy * 0.6;
@@ -435,7 +518,10 @@
         for (const flower of flowers) stepPlant(flower, t, h);
       }
       for (const digit of digits) for (const seed of digit.seeds) stepSeed(seed, digit, t, h);
-      for (const flower of flowers) flower.grown = Math.min(1, flower.grown + h / 1.5);
+      for (const flower of flowers) {
+        flower.grown = Math.min(1, flower.grown + h / 1.5);
+        for (const shoot of flower.shoots) shoot.grown = Math.min(1, shoot.grown + h / 1.1);
+      }
 
       loosen(h);
     };
@@ -480,27 +566,57 @@
       }
     };
 
+    /** A head opening on its tip, `grown` being its plant's or its shoot's. */
+    const drawHead = (head: Head, x: number, y: number, angle: number, grown: number) => {
+      const still = reduceMotion.matches;
+      const open = still ? 1 : clamp((grown - 0.4) / 0.6, 0, 1);
+      if (!open) return;
+      // SOURCE: the easeOutBack curve, whose overshoot is what makes the head pop open.
+      const scale = 0.4 + 0.6 * (1 + 2.7 * (open - 1) ** 3 + 1.7 * (open - 1) ** 2);
+      const alpha = still ? grown : Math.min(1, open * 4);
+      for (const { side, above, sprite: petal } of head) {
+        stamp(petal, x + (side + above * angle) * scale, y - (above - side * angle) * scale, alpha, scale);
+      }
+    };
+
+    const drawShoot = (flower: Flower, { side, share, head, grown }: Shoot) => {
+      const still = reduceMotion.matches;
+      const rise = still ? 1 : 1 - (1 - grown) ** 3;
+      const from = share * flower.length;
+      const angle = turnOf(flower);
+      const [x, y] = [flower.x + lean(flower, from), -from];
+      const along = (step: number) => ({ x: x + side * step + step * line * angle, y: y - step * line });
+      const twig = sprite(side < 0 ? "\\" : "/", stalk);
+      for (const step of [0.7, 1.6]) {
+        const at = along(step * rise);
+        stamp(twig, at.x, at.y, 0.85 * grown);
+      }
+      const tip = along(2.6 * rise);
+      drawHead(head, tip.x, tip.y, angle, grown);
+    };
+
     const drawFlower = (flower: Flower) => {
       const still = reduceMotion.matches;
       const rise = still ? 1 : 1 - (1 - flower.grown) ** 3;
       const reach = flower.length * rise;
       const alpha = still ? flower.grown : 1;
+      context.translate(0, flower.row * line);
       drawStem(flower, reach, alpha * 0.85);
-      for (const { side, above, sprite: leaf } of flower.leaves) {
+      for (const { side, share, sprite: leaf } of flower.leaves) {
+        const above = share * flower.length;
         if (above < reach - line) stamp(leaf, flower.x + side + lean(flower, above), -above, alpha * 0.85);
       }
-      const open = still ? 1 : clamp((flower.grown - 0.4) / 0.6, 0, 1);
-      if (!open) return;
-      // SOURCE: the easeOutBack curve, whose overshoot is what makes the head pop open.
-      const scale = 0.4 + 0.6 * (1 + 2.7 * (open - 1) ** 3 + 1.7 * (open - 1) ** 2);
-      const [x, y] = [flower.x + lean(flower, reach), -reach - line];
-      const angle = turnOf(flower);
-      for (const { side, above, sprite: petal } of flower.head) {
-        stamp(petal, x + (side + above * angle) * scale, y - (above - side * angle) * scale, alpha * Math.min(1, open * 4), scale);
-      }
+      for (const shoot of flower.shoots) drawShoot(flower, shoot);
+      drawHead(flower.head, flower.x + lean(flower, reach), -reach - line, turnOf(flower), flower.grown);
+      context.translate(0, -flower.row * line);
     };
 
-    const drawFlying = (seed: Seed) => {
+    const drawLoose = (seed: Seed) => {
+      if (seed.state.kind === "landed") {
+        const left = 1 - seed.state.age / settleS;
+        stamp(seed.sprite, seed.x, seed.y, (0.55 + 0.45 * seed.alpha) * left, 0.7 + 0.3 * left);
+        return;
+      }
       if (seed.state.kind !== "flying") return;
       const { vx, age } = seed.state;
       const tilt = clamp(-vx * 0.035, -1.2, 1.2);
@@ -522,7 +638,7 @@
       }
       digits.forEach(drawDigit);
       flowers.forEach(drawFlower);
-      allSeeds.forEach(drawFlying);
+      allSeeds.forEach(drawLoose);
     };
 
     const lay = () => {
@@ -557,6 +673,7 @@
       canvas.height = Math.round(height * ratio);
       const stem = clamp((height * 0.55) / unit - digitHeight, 10, 44);
       for (const digit of digits) digit.length = stem;
+      for (const flower of flowers) flower.length = flowerLength(flower);
       if (previous.unit !== unit || previous.ratio !== ratio) for (const known of sprites.values()) paint(known);
       if (previous.width !== width || previous.unit !== unit) lay();
       Object.assign(button.style, {
@@ -566,7 +683,7 @@
         height: `${digitHeight * unit}px`,
       });
       for (const digit of digits) {
-        for (const seed of digit.seeds) if (seed.state.kind !== "flying") Object.assign(seed, homeOf(digit, seed));
+        for (const seed of digit.seeds) if (seed.state.kind === "attached" || seed.state.kind === "gone") Object.assign(seed, homeOf(digit, seed));
       }
     };
 
@@ -575,7 +692,7 @@
     let lastTime = 0;
     const busy = () =>
       puffs.length > 0 ||
-      flowers.some((flower) => flower.grown < 1) ||
+      flowers.some((flower) => flower.grown < 1 || flower.shoots.some((shoot) => shoot.grown < 1)) ||
       allSeeds.some((seed) => seed.state.kind !== "attached" || seed.grown < 1);
     const still = () =>
       lively < 0.02 && [...digits, ...flowers].every((plant) => Math.abs(plant.bend) < 0.03 && Math.abs(plant.speed) < 0.03);
@@ -616,7 +733,6 @@
     };
     const blow = (at: Point, power: number) => {
       puffs.push({ ...at, radius: 0, power });
-      calm = 0;
       wake();
     };
 
@@ -633,7 +749,7 @@
       };
       const [vx, vy] = [clamp(to.vx, -260, 260), clamp(to.vy, -260, 260)];
       for (const seed of allSeeds) {
-        if (seed.state.kind === "gone") continue;
+        if (seed.state.kind === "gone" || seed.state.kind === "landed") continue;
         const near = nearness(seed);
         if (near <= 0) continue;
         if (seed.state.kind === "flying") {

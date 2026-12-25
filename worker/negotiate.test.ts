@@ -4,11 +4,12 @@ import type { Assets } from "./negotiate";
 
 const ETAG = '"twin-v1"';
 
-/** Stands in for the static-assets binding: one page, its Markdown twin, and ETag revalidation. */
+/** Stands in for the static-assets binding: a page with a Markdown twin and ETag revalidation, and one without. */
 const assets: Assets = {
   async fetch(request: Request): Promise<Response> {
     const { pathname } = new URL(request.url);
     if (pathname === "/work/pool/") return new Response("<h1>Pool</h1>", { headers: { "Content-Type": "text/html" } });
+    if (pathname === "/no-twin/") return new Response("<h1>No twin</h1>", { headers: { "Content-Type": "text/html" } });
     if (pathname === "/work/pool/index.md") {
       if (request.headers.get("If-None-Match") === ETAG) return new Response(null, { status: 304, headers: { ETag: ETAG } });
       return new Response("# Pool\n", { headers: { "Content-Type": "text/markdown; charset=utf-8", ETag: ETAG } });
@@ -58,8 +59,9 @@ describe("worker", () => {
   });
 
   test("falls back to the page when no twin exists", async () => {
-    const response = await get("/missing/", { Accept: "text/markdown" });
-    expect(response.status).toBe(404);
+    const response = await get("/no-twin/", { Accept: "text/markdown" });
+    expect(response.status).toBe(200);
+    expect(await response.text()).toBe("<h1>No twin</h1>");
   });
 
   test("never negotiates a write", async () => {

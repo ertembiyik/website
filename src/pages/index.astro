@@ -5,7 +5,7 @@ import IconTile from "../components/IconTile.astro";
 import Layout from "../layouts/Layout.astro";
 import PhotoStack from "../components/PhotoStack.astro";
 import { entryUrl, introParagraphs, loadEntries, workEntry } from "../data/entries";
-import { connect, current, links, profile, writing } from "../data/site";
+import { connect, current, features, links, profile, writing } from "../data/site";
 
 const years = (period: string) => {
   const parts = period.split(/\s*[–-]\s*/).map((part) => part.match(/\d{4}/)?.[0] ?? part);
@@ -127,7 +127,21 @@ const person = {
       </ol>
     </section>
 
-    <section class="section reveal" id="contact" style="--i: 4" aria-labelledby="contact-label">
+    <section class="section reveal" id="features" style="--i: 4" aria-labelledby="features-label">
+      <h2 class="section-title" id="features-label">Features</h2>
+      <ul class="rows">
+        {features.map(({ title, href }) => (
+          <li>
+            <a class="row row-note" href={href} target="_blank" rel="noopener">
+              <span class="row-title">{title}</span>
+              <span class="arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="section reveal" id="contact" style="--i: 5" aria-labelledby="contact-label">
       <h2 class="section-title" id="contact-label">Connect</h2>
       <ul class="tiles" aria-label="Ways to reach me">
         {connect.map((item) => (
@@ -140,7 +154,7 @@ const person = {
 
     <AsciiGarland />
 
-    <footer class="site-footer reveal" style="--i: 5">
+    <footer class="site-footer reveal" style="--i: 6">
       <p class="label">
         <span>© {new Date().getFullYear()} {profile.name}</span>
         <a href={links.source} target="_blank" rel="noopener">Source</a>

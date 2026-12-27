@@ -35,6 +35,13 @@ export const links = {
   resume: "/resume.pdf",
 } as const;
 
+export const features = [
+  {
+    title: "TechCrunch on Sign in with Photos",
+    href: "https://techcrunch.com/2026/12/17/pool-introduces-sign-in-with-photos-to-give-apps-smarter-access-to-your-camera-roll/",
+  },
+] as const;
+
 export const writing = [
   {
     title: "Haptics goes open source",

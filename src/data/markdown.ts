@@ -1,6 +1,6 @@
 import { entryUrl, metaLine, when } from "./entries";
 import type { DetailEntry, Entries, Entry } from "./entries";
-import { connect, profile, writing } from "./site";
+import { connect, features, profile, writing } from "./site";
 
 /** Markdown twins of the HTML pages, for agents: /llms.txt, /index.md, and /<category>/<slug>/index.md. */
 
@@ -37,6 +37,8 @@ const sections = ({ work, projects, speaking }: Entries) =>
     projects.map(entryLine).join("\n"),
     "## Writing and talks",
     [...writing.map((post) => `- [${post.title}](${post.href}) (${post.year})`), ...speaking.map(entryLine)].join("\n"),
+    "## Features",
+    features.map(({ title, href }) => `- [${title}](${href})`).join("\n"),
     "## Connect",
     connect.map(({ label, href }) => `- ${label}: ${href.startsWith("/") ? absolute(href) : href.replace(/^mailto:/, "")}`).join("\n"),
   ].join("\n\n");
@@ -46,7 +48,7 @@ export const llmsTxt = (entries: Entries) =>
   markdownDocument([
     `# ${profile.name}`,
     `> ${profile.description}. Every page has a Markdown twin at <page URL>/index.md, and HTML pages answer \`Accept: text/markdown\`.`,
-    `- [Home](${absolute("/index.md")}): intro, experience, side projects, writing, and contact`,
+    `- [Home](${absolute("/index.md")}): intro, experience, side projects, writing, features, and contact`,
     sections(entries),
   ]);
 

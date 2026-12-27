@@ -40,14 +40,6 @@ export const features = [
     title: "TechCrunch on Sign in with Photos",
     href: "https://techcrunch.com/2026/12/17/pool-introduces-sign-in-with-photos-to-give-apps-smarter-access-to-your-camera-roll/",
   },
-  {
-    title: "The Verge on Pool",
-    href: "https://www.theverge.com/tech/949465/pool-screenshots-app-disclosure-day-installer",
-  },
-  {
-    title: "portfolios.here",
-    href: "https://portfolios.here/ertem-biyik",
-  },
 ] as const;
 
 export const writing = [

@@ -19,7 +19,7 @@
     },
     {
       // The garland indexes fixed-size typed arrays in its physics loop under noUncheckedIndexedAccess; `!` marks in-bounds reads.
-      "files": ["src/components/AsciiGarland.astro"],
+      "files": ["src/pages/garland.astro", "src/scripts/garland.ts"],
       "rules": {
         "typescript/no-non-null-assertion": "off"
       }

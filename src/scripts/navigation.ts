@@ -15,7 +15,30 @@ function nameOnly(link: HTMLAnchorElement | undefined) {
   }
 }
 
+// WORKAROUND: Vary: Accept keeps the browser's initial HTML apart from Astro's fetch cache.
+let home: Document | undefined;
+let homeExpires = 0;
+function rememberHome(page: Document) {
+  if (!import.meta.env.PROD || !page.querySelector("main.home")) return;
+  const copy = page.cloneNode(true);
+  if (!(copy instanceof Document)) return;
+  delete copy.documentElement.dataset.intro;
+  copy.querySelectorAll("noscript").forEach((node) => node.remove());
+  home = copy;
+  homeExpires = performance.now() + 300_000;
+}
+
+rememberHome(document);
+const cachedHome = () => performance.now() < homeExpires ? home : undefined;
+
 document.addEventListener("astro:before-preparation", (event) => {
+  const cached = cachedHome();
+  if (event.to.pathname === "/" && !event.to.search && !event.formData && cached) {
+    event.loader = async () => {
+      const copy = cached.cloneNode(true);
+      if (copy instanceof Document) event.newDocument = copy;
+    };
+  }
   leaving = path(event.from);
   const clicked = event.sourceElement?.closest("a[data-morph-scope]");
   const link = clicked instanceof HTMLAnchorElement ? clicked : linkTo(path(event.to));
@@ -132,7 +155,7 @@ const visible = new IntersectionObserver((entries) => {
     if (!isIntersecting || !(target instanceof HTMLAnchorElement)) continue;
     visible.unobserve(target);
     const { pathname } = target;
-    if (prefetched.has(pathname)) continue;
+    if ((pathname === "/" && cachedHome()) || prefetched.has(pathname)) continue;
     prefetched.add(pathname);
     // INVARIANT: the body must be read to the end, or the HTTP cache doesn't keep the response.
     fetch(pathname, { priority: "low" })
@@ -141,7 +164,7 @@ const visible = new IntersectionObserver((entries) => {
   }
 });
 
-const saveData = () =>
+export const saveData = () =>
   "connection" in navigator &&
   typeof navigator.connection === "object" &&
   navigator.connection !== null &&
@@ -159,6 +182,7 @@ document.addEventListener("astro:page-load", () => {
 let finished: Promise<unknown> = Promise.resolve();
 
 document.addEventListener("astro:before-swap", (event) => {
+  if (event.to.pathname === "/" && !cachedHome()) rememberHome(event.newDocument);
   finished = event.viewTransition.finished.catch(() => {});
   composite(event.viewTransition);
   if (liveFade) keepLeavingPage();

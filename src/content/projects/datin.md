@@ -8,7 +8,7 @@ links:
   - label: GitHub
     url: https://github.com/datinai/cli
 icon: ../../assets/icons/datin.svg
-order: 5
+order: 7
 ---
 
 Dating with no app. Your own agent is the interface, and the [datin CLI](https://github.com/datinai/cli) is the client it calls

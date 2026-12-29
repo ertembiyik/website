@@ -12,7 +12,7 @@ links:
   - label: X
     url: https://x.com/hapticshq
 icon: ../../assets/icons/haptics.png
-order: 10
+order: 12
 ---
 
 When you tap your screen, your friend feels it and sees a ripple in the same spot on theirs

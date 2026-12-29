@@ -8,7 +8,7 @@ links:
   - label: GitHub
     url: https://github.com/raycast/extensions/tree/main/extensions/punto
 icon: ../../assets/icons/punto.png
-order: 9
+order: 11
 ---
 
 If you type `ghbdtn` instead of `привет`, select it and run Punto in Raycast. It fixes the text and switches your keyboard to Russian so you can keep typing

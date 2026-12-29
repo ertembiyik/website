@@ -1,15 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
   <defs>
-    <linearGradient id="paper" x2="0" y2="1">
-      <stop stop-color="#fff7e6"/><stop offset="1" stop-color="#ebdfc6"/>
+    <linearGradient id="green" x2=".2" y2="1">
+      <stop stop-color="#65edb7"/><stop offset=".58" stop-color="#12be91"/><stop offset="1" stop-color="#028375"/>
     </linearGradient>
-    <linearGradient id="paint" x2="0" y2="1">
-      <stop stop-color="#ff9554"/><stop offset="1" stop-color="#fa551b"/>
+    <linearGradient id="reply" x2="0" y2="1">
+      <stop stop-color="#135964"/><stop offset="1" stop-color="#003e4b"/>
+    </linearGradient>
+    <linearGradient id="message" x2="0" y2="1">
+      <stop stop-color="white"/><stop offset="1" stop-color="#e3fff5"/>
     </linearGradient>
   </defs>
-  <rect width="256" height="256" fill="url(#paper)"/>
-  <path fill="#192e2d" d="M54 103H202V179Q202 199 182 199H100L64 219Q54 224 54 213Z"/>
-  <path fill="url(#paper)" d="M81 152a11 11 0 1 0 22 0 11 11 0 1 0-22 0m36 0a11 11 0 1 0 22 0 11 11 0 1 0-22 0m36 0a11 11 0 1 0 22 0 11 11 0 1 0-22 0"/>
-  <path fill="url(#paint)" stroke="#a94b191c" stroke-width="3" stroke-linejoin="round" d="M38 94 57 53Q60 46 69 46H187Q196 46 199 53L218 94A18 18 0 0 1 182 94A18 18 0 0 1 146 94A18 18 0 0 1 110 94A18 18 0 0 1 74 94A18 18 0 0 1 38 94"/>
-  <path fill="#fffefa" d="M74 94 86 46H114L110 94A18 18 0 0 1 74 94M146 94 142 46H170L182 94A18 18 0 0 1 146 94"/>
+  <rect width="256" height="256" fill="url(#green)"/>
+  <path fill="url(#reply)" d="M150 94H166A55 55 0 0 1 221 149Q221 170 208 185Q209 202 224 211Q201 211 189 199Q180 204 166 204H150A55 55 0 0 1 150 94Z"/>
+  <path fill="url(#message)" d="M93 47H119A59 59 0 0 1 119 165H93Q80 165 69 160Q56 174 31 174Q47 164 48 145A59 59 0 0 1 93 47Z"/>
+  <g fill="#0cad87">
+    <circle cx="75" cy="106" r="10"/><circle cx="106" cy="106" r="10"/><circle cx="137" cy="106" r="10"/>
+  </g>
 </svg>

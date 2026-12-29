@@ -10,7 +10,7 @@ links:
   - label: X
     url: https://x.com/ertembiyik/status/2019811409048244312
 icon: ../../assets/icons/agentation.svg
-order: 6
+order: 8
 ---
 
 Swift Agentation is a swift-package that lets you tap a UIKit or SwiftUI view and leave a note for your coding agent. It works on your iPhone and in the simulator

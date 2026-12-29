@@ -8,7 +8,7 @@ links:
   - label: Homebrew tap
     url: https://github.com/ertembiyik/homebrew-tap#homebrew-tap
 icon: ../../assets/icons/xcslot.svg
-order: 2
+order: 4
 ---
 
 xcslot lets you reuse Xcode builds across Git worktrees

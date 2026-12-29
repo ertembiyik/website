@@ -10,7 +10,7 @@ links:
   - label: GitHub
     url: https://github.com/OpenSkateMap
 icon: ../../assets/icons/openskatemap.png
-order: 3
+order: 5
 ---
 
 Whenever I went to a new city, I wanted to know where the locals skated. Google mostly showed me skateparks. Street spots were hard to find unless I knew someone there

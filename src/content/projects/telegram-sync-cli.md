@@ -8,7 +8,7 @@ links:
   - label: GitHub
     url: https://github.com/neoromantic/telegram-sync-cli
 icon: ../../assets/icons/telegram-sync-cli.svg
-order: 4
+order: 6
 ---
 
 `tg` connects your agent to Telegram, much like [wacli](https://github.com/openclaw/wacli) does for WhatsApp. Your agent can catch up on unread messages, find a file someone sent you, transcribe voice notes and reply on your behalf

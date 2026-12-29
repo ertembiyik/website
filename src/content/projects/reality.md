@@ -8,7 +8,7 @@ links:
   - label: X
     url: https://x.com/therealityapp
 icon: ../../assets/icons/reality.png
-order: 11
+order: 13
 ---
 
 Reality lets you leave a photo somewhere in AR. Anyone nearby can find it on the map and point their iPhone at the spot to see it

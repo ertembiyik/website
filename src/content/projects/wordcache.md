@@ -10,7 +10,7 @@ links:
   - label: GitHub
     url: https://github.com/ertembiyik/WordCache
 icon: ../../assets/icons/wordcache.png
-order: 1
+order: 3
 ---
 
 I’d come across a word and remember looking it up before. I just couldn’t remember what it meant

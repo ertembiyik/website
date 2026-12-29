@@ -8,7 +8,7 @@ links:
   - label: GitHub
     url: https://github.com/raycast/extensions/tree/main/extensions/ios-resolution
 icon: ../../assets/icons/ios-resolution.png
-order: 8
+order: 10
 ---
 
 This Raycast extension lets you look up an Apple device’s screen size in points and pixels, along with its scale factor and pixel density

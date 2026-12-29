@@ -8,7 +8,7 @@ links:
   - label: GitHub
     url: https://github.com/raycast/extensions/tree/main/extensions/codex-dictation
 icon: ../../assets/icons/codex-dictation.png
-order: 7
+order: 9
 ---
 
 This Raycast extension lets you search and copy your Codex transcriptions

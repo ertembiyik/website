@@ -11,13 +11,18 @@ import { cols, rows } from "../data/garland";
 </div>
 
 <script>
-  import { transitionEnd } from "../scripts/navigation";
+  import { saveData, transitionEnd } from "../scripts/navigation";
 
-  let artwork: ReturnType<typeof loadArt> | undefined;
-  async function loadArt() {
-    const response = await fetch("/garland/");
+  let source: Promise<string> | undefined;
+  async function fetchArt() {
+    const response = await fetch("/garland/", { priority: "low" });
     if (!response.ok) throw new Error(`Garland returned ${response.status}`);
-    const art = new DOMParser().parseFromString(await response.text(), "text/html");
+    return response.text();
+  }
+
+  let artwork: ReturnType<typeof parseArt> | undefined;
+  function parseArt(html: string) {
+    const art = new DOMParser().parseFromString(html, "text/html");
     const pre = art.querySelector("pre");
     const palette = art.querySelector("[data-palette]");
     const tones = art.querySelector<HTMLElement>("[data-garland]")?.dataset.tones;
@@ -27,7 +32,7 @@ import { cols, rows } from "../data/garland";
 
   let latest = 0;
   let approach: IntersectionObserver | undefined;
-  /** Resolves once `element` comes within one window of the viewport; a newer page load drops the wait. */
+  /** A newer page load cancels observation of the previous footer. */
   const near = (element: Element) =>
     new Promise<void>((resolve) => {
       approach?.disconnect();
@@ -37,7 +42,7 @@ import { cols, rows } from "../data/garland";
           approach?.disconnect();
           resolve();
         },
-        { rootMargin: "100% 0px" },
+        { rootMargin: `${innerHeight}px 0px` },
       );
       approach.observe(element);
     });
@@ -46,21 +51,25 @@ import { cols, rows } from "../data/garland";
     const load = ++latest;
     const host = document.body.querySelector<HTMLElement>("[data-garland]");
     if (!host) return approach?.disconnect();
+    if (!artwork && !source && navigator.onLine && !saveData()) {
+      source = fetchArt();
+      // WORKAROUND: retry a failed background request when the footer approaches.
+      void source.catch(() => { source = undefined; });
+    }
     await near(host);
     if (load !== latest) return;
     const motion = !matchMedia("(prefers-reduced-motion: reduce)").matches;
     const engine = motion ? import("../scripts/garland") : undefined;
-    artwork ??= loadArt().catch((error: unknown) => {
-      artwork = undefined;
-      throw error;
-    });
-    const { pre, palette, tones } = await artwork;
+    artwork ??= parseArt(await (source ?? fetchArt()));
+    source = undefined;
+    const { pre, palette, tones } = artwork;
     if (load !== latest) return;
     host.dataset.tones = tones;
     // INVARIANT: cached nodes must never retain a previous page and its WebGL context.
     host.querySelector(".garland-art")?.replaceChildren(palette.cloneNode(true), pre.cloneNode(true));
     if (!engine) return;
     const inView = host.getBoundingClientRect().top < innerHeight;
+    if (inView) host.animate({ opacity: [0, 1] }, { duration: 240, easing: "ease-out" });
     await Promise.all([document.fonts.ready, inView ? undefined : transitionEnd()]);
     const { bindGarland } = await engine;
     if (load === latest) void bindGarland(() => load === latest);

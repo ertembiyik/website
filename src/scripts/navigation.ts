@@ -164,7 +164,7 @@ const visible = new IntersectionObserver((entries) => {
   }
 });
 
-const saveData = () =>
+export const saveData = () =>
   "connection" in navigator &&
   typeof navigator.connection === "object" &&
   navigator.connection !== null &&

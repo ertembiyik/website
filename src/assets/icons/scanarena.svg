@@ -1,28 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
   <defs>
     <linearGradient id="case" x2="0" y2="1">
-      <stop stop-color="#383940"/><stop offset="1" stop-color="#101014"/>
+      <stop stop-color="#30333e"/><stop offset="1" stop-color="#090a0f"/>
     </linearGradient>
-    <linearGradient id="edge" x2="1" y2="0">
-      <stop stop-color="#ff9620"/><stop offset=".44" stop-color="#ff6c05"/><stop offset=".58" stop-color="#d65300"/><stop offset="1" stop-color="#a83c06"/>
+    <linearGradient id="blue" x2="0" y2="1">
+      <stop stop-color="#77ecff"/><stop offset=".55" stop-color="#249aff"/><stop offset="1" stop-color="#3153ee"/>
     </linearGradient>
-    <linearGradient id="floor" x2=".3" y2="1">
-      <stop stop-color="#ce6900"/><stop offset=".65" stop-color="#ffbc17"/><stop offset="1" stop-color="#ffe175"/>
+    <linearGradient id="orange" x2="0" y2="1">
+      <stop stop-color="#ffce65"/><stop offset=".55" stop-color="#ff8128"/><stop offset="1" stop-color="#fd4122"/>
     </linearGradient>
-    <linearGradient id="wall">
-      <stop stop-color="#faf9f3"/><stop offset=".49" stop-color="#e7e3db"/><stop offset=".5" stop-color="#aca797"/><stop offset="1" stop-color="#fffdf9"/>
-    </linearGradient>
-    <path id="slab" d="M65 137Q56 131 65 125L116 93Q128 85 140 93L191 125Q200 131 191 137L140 171Q128 179 116 171Z"/>
+    <path id="helmet" d="M56 148V119C56 98 69 85 88 85Q115 85 121 119L85 112Q78 111 79 120L81 131Q82 137 88 138L116 142 119 159Q120 167 112 167H92L79 153Z"/>
   </defs>
   <rect width="256" height="256" fill="url(#case)"/>
-  <path d="M49 86V68Q49 49 68 49H86M170 49H188Q207 49 207 68V86M207 170V188Q207 207 188 207H170M86 207H68Q49 207 49 188V170" fill="none" stroke="white" stroke-width="15" stroke-linecap="round"/>
-  <path fill="url(#edge)" d="M60.5 131H195.5V153Q195 157 191 160L140 194Q128 202 116 194L65 160Q61 157 60.5 153Z"/>
-  <use href="#slab" y="11" fill="#ff9d0c"/>
-  <use href="#slab" fill="url(#floor)"/>
-  <path fill="url(#wall)" d="M77 128V81L121 53Q128 49 135 53L179 81V128L167 121V90L147 78V109L128 97L115 105V89L94 102V118Z"/>
-  <path fill="#fff" d="M71 78 119 48Q128 42 137 48L185 78 178 83 134 56Q128 52 122 56L78 83Z"/>
-  <path fill="#fff" d="M71 78 78 83V129L71 125ZM185 78 178 83V129L185 125Z"/>
-  <path fill="#cf780b" d="M98 139 128 121 153 137 124 156Z"/>
-  <path fill="#e8e6de" d="M103 125H153V143L146 147V134L132 144V157H124V144L110 134V147L103 143Z"/>
-  <path fill="#fff" d="M103 125 128 109 153 125 128 142Z"/>
+  <path d="M39 80V60Q39 39 60 39H80M176 39H196Q217 39 217 60V80M217 176V196Q217 217 196 217H176M80 217H60Q39 217 39 196V176" fill="none" stroke="#f6f6f8" stroke-width="14" stroke-linecap="round"/>
+  <use href="#helmet" fill="url(#blue)"/>
+  <use href="#helmet" fill="url(#orange)" transform="translate(256 0) scale(-1 1)"/>
 </svg>

@@ -36,7 +36,7 @@ const decoding = loading === "eager" ? "sync" : "async";
     alt={alt}
     width={intrinsic}
     height={intrinsic}
-    densities={[1, 2, 3]}
+    densities={src.format === "svg" ? undefined : [1, 2, 3]}
     loading={loading}
     decoding={decoding}
   />

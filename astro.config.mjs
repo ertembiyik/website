@@ -8,9 +8,9 @@ export default defineConfig({
   devToolbar: {
     enabled: false,
   },
-  integrations: [sitemap()],
+  integrations: [sitemap({ filter: (url) => !url.endsWith("/garland/") })],
   build: {
-    inlineStylesheets: 'always',
+    inlineStylesheets: 'auto',
   },
   prefetch: false,
 });

@@ -1,18 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
   <defs>
     <linearGradient id="case" x2="0" y2="1">
-      <stop stop-color="#30333e"/><stop offset="1" stop-color="#090a0f"/>
+      <stop stop-color="#f1f7ff"/><stop offset="1" stop-color="#b5caed"/>
     </linearGradient>
     <linearGradient id="blue" x2="0" y2="1">
-      <stop stop-color="#77ecff"/><stop offset=".55" stop-color="#249aff"/><stop offset="1" stop-color="#3153ee"/>
+      <stop stop-color="#22afff"/><stop offset=".55" stop-color="#249aff"/><stop offset="1" stop-color="#3153ee"/>
     </linearGradient>
     <linearGradient id="orange" x2="0" y2="1">
-      <stop stop-color="#ffce65"/><stop offset=".55" stop-color="#ff8128"/><stop offset="1" stop-color="#fd4122"/>
+      <stop stop-color="#ff9539"/><stop offset=".55" stop-color="#ff5821"/><stop offset="1" stop-color="#fd4122"/>
     </linearGradient>
     <path id="helmet" d="M56 148V119C56 98 69 85 88 85Q115 85 121 119L85 112Q78 111 79 120L81 131Q82 137 88 138L116 142 119 159Q120 167 112 167H92L79 153Z"/>
   </defs>
   <rect width="256" height="256" fill="url(#case)"/>
-  <path d="M39 80V60Q39 39 60 39H80M176 39H196Q217 39 217 60V80M217 176V196Q217 217 196 217H176M80 217H60Q39 217 39 196V176" fill="none" stroke="#f6f6f8" stroke-width="14" stroke-linecap="round"/>
+  <path d="M39 80V60Q39 39 60 39H80M176 39H196Q217 39 217 60V80M217 176V196Q217 217 196 217H176M80 217H60Q39 217 39 196V176" fill="none" stroke="#233562" stroke-width="14" stroke-linecap="round"/>
   <use href="#helmet" fill="url(#blue)"/>
   <use href="#helmet" fill="url(#orange)" transform="translate(256 0) scale(-1 1)"/>
 </svg>

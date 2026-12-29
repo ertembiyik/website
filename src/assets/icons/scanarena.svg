@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="sky" x2=".25" y2="1">
+      <stop stop-color="#4267ff"/><stop offset="1" stop-color="#1e19ac"/>
+    </linearGradient>
+    <linearGradient id="left" x2="1" y2=".2">
+      <stop stop-color="#c4f6ff"/><stop offset="1" stop-color="#539dff"/>
+    </linearGradient>
+    <linearGradient id="right" x2=".9" y2=".2">
+      <stop stop-color="#76c9ff"/><stop offset="1" stop-color="#f5ffff"/>
+    </linearGradient>
+    <linearGradient id="floor" x2="0" y2="1">
+      <stop stop-color="#ff772e"/><stop offset="1" stop-color="#ffcb65"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" fill="url(#sky)"/>
+  <path d="M49 86V68Q49 49 68 49H86M170 49H188Q207 49 207 68V86M207 170V188Q207 207 188 207H170M86 207H68Q49 207 49 188V170" fill="none" stroke="white" stroke-width="15" stroke-linecap="round"/>
+  <path fill="#191b9c" d="M65 101 128 66 191 101V169L128 204 65 169Z"/>
+  <path fill="url(#left)" d="M65 96 128 61V128L65 163Z"/>
+  <path fill="url(#right)" d="M128 61 191 96V163L128 128Z"/>
+  <path fill="url(#floor)" d="M65 163 128 128 191 163 128 198Z"/>
+  <path fill="#fff" d="M65 96 128 61 191 96 184 100 128 69 72 100Z"/>
+  <path fill="#fff" d="M101 163 128 148 155 163 128 178Z"/>
+</svg>

@@ -5,7 +5,7 @@ summary: Scan your room with an iPhone and play a 2v2 shooter in it
 links:
   - label: GitHub
     url: https://github.com/ertembiyik/ScanArena
-icon: ../../assets/icons/scanarena.png
+icon: ../../assets/icons/scanarena.svg
 order: 1
 ---
 

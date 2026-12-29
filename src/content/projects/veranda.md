@@ -7,7 +7,7 @@ links:
     url: https://github.com/ertembiyik/veranda
   - label: Homebrew tap
     url: https://github.com/ertembiyik/homebrew-tap#homebrew-tap
-icon: ../../assets/icons/veranda.png
+icon: ../../assets/icons/veranda.svg
 order: 2
 ---
 
